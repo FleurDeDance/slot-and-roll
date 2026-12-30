@@ -1319,6 +1319,23 @@
     renderSimpleView();
   });
 
+  document.getElementById("simpleStartOverBtn").addEventListener("click", () => {
+    state.simpleRoleChosen = false;
+    state.simpleStep = 0;
+    state.simpleMoreOpen = false;
+    state.simpleMusicOpen = false;
+    state.simpleTripleOpen = false;
+    clearTwistCard();
+    clearTripleFocus();
+    simpleTwistCardEl.classList.add("hidden");
+    Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
+    try {
+      localStorage.removeItem(STORAGE_ROLE_KEY);
+    } catch (_) {}
+    rollAllSlots();
+    showToast("Started fresh!");
+  });
+
   simpleMoreToggleEl.addEventListener("click", () => {
     state.simpleMoreOpen = !state.simpleMoreOpen;
     renderSimpleView();
@@ -1506,6 +1523,21 @@
     Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
     renderAll();
     showToast("All slots unlocked");
+  });
+
+  document.getElementById("studioStartOverBtn").addEventListener("click", () => {
+    Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
+    state.phraseLock = false;
+    document.getElementById("phraseLockToggle").checked = false;
+    state.studioCueMode = "compact";
+    state.studioMusicOpen = false;
+    state.studioKeyOpen = false;
+    state.studioActiveTab = null;
+    state.showPhraseExt = false;
+    clearTwistCard();
+    clearTripleFocus();
+    rollAllSlots();
+    showToast("Board reset — fresh sequence rolled!");
   });
 
   document.querySelectorAll("[data-studio-cue-mode]").forEach((btn) => {

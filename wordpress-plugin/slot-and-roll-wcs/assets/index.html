@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Slot &amp; Roll — West Coast Swing Dice Game | Fleur de Dance</title>
-  <link rel="stylesheet" href="styles.css?v=1.1.1" />
+  <link rel="stylesheet" href="styles.css?v=1.1.2" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -70,6 +70,10 @@
           <span class="simple-util-dot" aria-hidden="true">&middot;</span>
           <button type="button" class="simple-quiet-link" id="simpleRollBtn">
             &#x21BB; New 4-Move Combo
+          </button>
+          <span class="simple-util-dot" aria-hidden="true">&middot;</span>
+          <button type="button" class="simple-quiet-link" id="simpleStartOverBtn" title="Reset everything and start fresh from the beginning">
+            &#x21BA; Start Over
           </button>
         </div>
       </div>
@@ -234,6 +238,9 @@
           </button>
           <button type="button" class="btn btn-ghost btn-sm" id="unlockAllBtn" disabled title="Unlock all locked slots">
             &#x1F513; Unlock
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="studioStartOverBtn" title="Reset board, clear twists/triples, and roll a fresh sequence">
+            &#x21BA; Start Over
           </button>
         </div>
       </section>
@@ -670,7 +677,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="moves-data.js?v=1.1.1"></script>
-  <script src="app.js?v=1.1.1"></script>
+  <script src="moves-data.js?v=1.1.2"></script>
+  <script src="app.js?v=1.1.2"></script>
 </body>
 </html>
