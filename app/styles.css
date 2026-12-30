@@ -363,6 +363,189 @@ kbd {
   opacity: 0.75;
 }
 
+/* ---------- Unified Studio Toolbar & Subbar ---------- */
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.studio-toolbar-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio-toolbar-modifiers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-toolbar-modifiers .btn-ghost {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--ink-muted);
+}
+
+.studio-toolbar-modifiers .btn-ghost:hover:not(:disabled),
+.studio-toolbar-modifiers .btn-ghost.active-mod {
+  background: var(--gold-pale);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.compact-seg .seg-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.compact-toggle {
+  padding: 5px 11px 5px 7px;
+  font-size: 0.8rem;
+}
+
+.studio-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.studio-subbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-mode-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.subbar-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.compact-pills .role-pill-btn {
+  padding: 4px 10px;
+  font-size: 0.76rem;
+}
+
+.quiet-pill-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiet-pill-btn:hover,
+.quiet-pill-btn.active {
+  background: var(--gold-pale);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.compact-phrasing {
+  padding: 6px 12px;
+  border-left-width: 3px;
+}
+
+.mechanical-key-drawer {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  font-size: 0.8rem;
+  animation: fadeSlideDown 0.18s ease;
+}
+
+.studio-music-drawer {
+  margin-top: 16px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 18px 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeSlideDown 0.2s ease;
+}
+
+.studio-yt-grid {
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.drawer-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  align-self: center;
+  padding: 10px 8px 10px 4px;
+}
+
+.tab-collapse-btn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.tab-collapse-btn:hover {
+  color: var(--ink);
+}
+
+.workspace-tabs-section.collapsed-drawer .tab-nav {
+  border-bottom: none;
+}
+
+.triple-fam-tag {
+  cursor: pointer;
+}
+
+.triple-fam-tag:hover {
+  filter: brightness(0.95);
+}
+
+.compact-cards .move-title {
+  min-height: 2.6rem;
+}
+
 /* ---------- Action & Phrasing Strip ---------- */
 .action-strip {
   display: flex;
@@ -1822,11 +2005,13 @@ a.btn,
    SIMPLE GUIDED VIEW (Calm, One-Move-at-a-Time Experience)
    ======================================================== */
 body.simple-view .studio-only-ctrl,
-body.simple-view #studioMain {
+body.simple-view #studioMain,
+body.simple-view .subtitle-studio {
   display: none !important;
 }
 
-body:not(.simple-view) #simpleMain {
+body:not(.simple-view) #simpleMain,
+body:not(.simple-view) .subtitle-simple {
   display: none !important;
 }
 
@@ -1839,37 +2024,213 @@ body.simple-view.projector-mode #studioMain {
 }
 
 .simple-main {
-  max-width: 820px;
+  max-width: 780px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
-.simple-intro-bar {
+.simple-top-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.simple-utility-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.simple-quiet-link {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.simple-quiet-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.simple-util-dot {
+  color: var(--border-strong);
+}
+
+/* Role Start Gate (First-Time Welcome Card) */
+.role-gate-card {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-top: 6px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px 30px;
+  text-align: center;
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: fadeSlideDown 0.22s ease;
+}
+
+.role-gate-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slot-1);
+}
+
+.role-gate-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.18;
+}
+
+.role-gate-desc {
+  max-width: 520px;
+  font-size: 0.98rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.role-gate-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+  margin-top: 6px;
+}
+
+.role-gate-btn {
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--gold);
+  background: var(--ink);
+  color: #FAF5EA;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.role-gate-btn strong {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+.role-gate-btn span {
+  font-size: 0.78rem;
+  opacity: 0.82;
+}
+
+.role-gate-btn:hover {
+  background: #3D2E34;
+  transform: translateY(-2px);
+}
+
+body.dark-mode .role-gate-btn {
+  background: #C99A3B;
+  color: #171315;
+}
+
+body.dark-mode .role-gate-btn:hover {
+  background: #DDB04F;
+}
+
+.role-gate-both {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.role-gate-both:hover {
+  color: var(--ink);
+}
+
+/* Simple Collapsible More Practice Options */
+.simple-more-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.simple-more-toggle {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.simple-more-toggle:hover {
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+
+.simple-more-drawer {
+  width: 100%;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--gold);
   border-radius: var(--radius-md);
-  padding: 14px 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  animation: fadeSlideDown 0.18s ease;
+}
+
+.recap-payoff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.recap-payoff-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  box-shadow: var(--shadow-card);
+  gap: 10px;
 }
 
-.simple-welcome {
-  flex: 1;
-  min-width: 240px;
-  font-size: 0.92rem;
-  color: var(--ink-muted);
-  line-height: 1.5;
-}
-
-.simple-welcome strong {
-  color: var(--ink);
+@media (max-width: 600px) {
+  .role-gate-choices {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 4-Step Progress Stepper */
@@ -2588,7 +2949,9 @@ body.projector-mode .app-shell {
 }
 
 body.projector-mode .site-header,
-body.projector-mode .action-strip .primary-actions,
+body.projector-mode .studio-toolbar,
+body.projector-mode .studio-subbar-left,
+body.projector-mode .mechanical-key-drawer,
 body.projector-mode .board-footer-bar,
 body.projector-mode .workspace-tabs-section,
 body.projector-mode .site-footer {
