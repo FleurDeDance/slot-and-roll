@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Slot &amp; Roll — Facilitator &amp; Play Guide</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #FFFFFF;
+    color: #2A2024;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .serif { font-family: 'Baskerville', 'GFS Baskerville', Georgia, 'Times New Roman', serif; }
+  .gold-rule { width: 1.5in; height: 1.5pt; background: #B08A3E; margin: 6pt auto 0; }
+
+  body { width: 8.5in; background: #F1E7D3; }
+  .page {
+    width: 8.5in; height: 11in;
+    background: #F1E7D3;
+    padding: 0.28in;
+    overflow: hidden;
+    page-break-after: always; break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .frame {
+    width: 100%; height: 100%;
+    background: #FAF5EA;
+    border: 1.5pt solid #B08A3E;
+    padding: 0.26in 0.38in 0.22in;
+    display: flex; flex-direction: column;
+  }
+  header { text-align: center; margin-bottom: 10pt; }
+  .eyebrow { font-size: 7.5pt; letter-spacing: 2.3pt; text-transform: uppercase; color: #8B4A2B; font-weight: 700; }
+  h1 { font-size: 21pt; font-weight: 600; color: #2A2024; margin-top: 2pt; }
+  .tagline { font-size: 9.2pt; font-style: italic; color: #5B4A50; margin-top: 2pt; }
+  h2 {
+    font-family: 'Baskerville', Georgia, serif;
+    font-size: 12.2pt; color: #2A2024;
+    border-bottom: 1pt solid #D9C7A3;
+    padding-bottom: 2.5pt; margin: 9pt 0 5pt;
+  }
+  h3 { font-size: 9.2pt; color: #8B4A2B; margin: 2pt 0 3pt; font-weight: 700; }
+  p { font-size: 8.4pt; line-height: 1.42; color: #3A2E33; margin-bottom: 4.5pt; }
+  ul, ol { padding-left: 15pt; font-size: 8.3pt; line-height: 1.4; color: #3A2E33; }
+  li { margin-bottom: 3pt; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 11pt; margin-top: 4pt; }
+  .box {
+    background: #F4EAD6; border: 0.8pt solid #D4C19B; border-radius: 5pt; padding: 8pt 10pt;
+  }
+  .box-accent { border-left: 3.5pt solid #7A2333; background: #F8ECEE; }
+  .box-gold { border-left: 3.5pt solid #B08A3E; background: #FAF3E2; }
+  .slot-flow {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 6pt 0;
+  }
+  .sf-card {
+    background: #FFFFFF; border: 0.8pt solid #D9C7A3; border-top: 3pt solid var(--c);
+    border-radius: 4pt; padding: 6pt 7pt;
+  }
+  .sf-num { font-size: 6.8pt; font-weight: 800; letter-spacing: 0.8pt; text-transform: uppercase; color: var(--c); }
+  .sf-job { font-size: 7.4pt; color: #3A2E33; margin-top: 2pt; line-height: 1.28; }
+  .game-card {
+    background: #F4EAD6; border: 0.8pt solid #D4C19B; border-left: 3.5pt solid #48607A;
+    border-radius: 4pt; padding: 6.5pt 10pt; margin-bottom: 6pt;
+  }
+  .game-card strong.g-name { color: #2A2024; font-family: 'Baskerville', Georgia, serif; font-size: 9.8pt; }
+  .pg-foot {
+    margin-top: auto; padding-top: 6pt; border-top: 0.75pt solid #D9C7A3;
+    display: flex; justify-content: space-between; font-size: 7.2pt; color: #7B6970;
+  }
+</style>
+</head>
+<body>
+  <!-- PAGE 1: The System & Core Mechanics -->
+  <div class="page">
+    <div class="frame">
+      <header>
+        <div class="eyebrow">Fleur de Dance &middot; Facilitator &amp; Play Guide</div>
+        <h1 class="serif">Slot &amp; Roll</h1>
+        <div class="tagline">A Modular West Coast Swing Dice Game for Practice, Classes &amp; Game Nights</div>
+        <div class="gold-rule"></div>
+      </header>
+
+      <div class="box box-gold">
+        <p style="margin-bottom:0;"><strong>The Secret Behind the Dice:</strong> Inspired by the 18th-century <em>Musikalisches W&uuml;rfelspiel</em> (musical dice game), Slot &amp; Roll works not because of magic dice, but because of an <strong>invisible mechanical skeleton</strong>. Every column locks the exact same entry and exit conditions so any move in Slot 1 plugs seamlessly into any move in Slot 2, 3, and 4&mdash;with zero twisted wrists and zero awkward stops.</p>
+      </div>
+
+      <h2>1. The Universal WCS Mechanical Key</h2>
+      <div class="two-col">
+        <div class="box">
+          <h3>Every Pattern Obeys 4 Rules</h3>
+          <ul>
+            <li><strong>Entry &amp; Exit Hold:</strong> Open Left-to-Right (L-R) connection at Anchor, facing down the slot.</li>
+            <li><strong>Free Foot on Count 1:</strong> Lead Left / Follow Right.</li>
+            <li><strong>100% Upright Safety:</strong> Zero lifts, drops, or dips&mdash;all patterns stay feet-on-floor.</li>
+            <li><strong>Seamless Loop:</strong> Slot 4 resolves to neutral L-R so you can chain straight back into Slot 1.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Choose Your Dice Mode</h3>
+          <ul>
+            <li><strong>1d6 Starter (1,296 combos):</strong> Roll 1 six-sided die per slot. Curated for Beginner/Novice classes, warm-ups, and date-night couples.</li>
+            <li><strong>2d6 Full Mozart (14,641 combos):</strong> Roll 2 dice per slot. Uses the natural dice bell curve so your sequence breathes like a real social dance!</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>2. The 4-Slot Modular Phrase</h2>
+      <div class="slot-flow">
+        <div class="sf-card" style="--c:#8B4A2B;">
+          <div class="sf-num">1. Setup</div>
+          <div class="sf-job">Establish slot clarity, tone, and compression/stretch.</div>
+        </div>
+        <div class="sf-card" style="--c:#48607A;">
+          <div class="sf-num">2. Redirect</div>
+          <div class="sf-job">Build momentum with turns, whips, and rotational flow.</div>
+        </div>
+        <div class="sf-card" style="--c:#7A2333;">
+          <div class="sf-num">3. Accent</div>
+          <div class="sf-job">Add musical contrast: pause, level settle, wave, or hit.</div>
+        </div>
+        <div class="sf-card" style="--c:#2F6E5B;">
+          <div class="sf-num">4. Reset</div>
+          <div class="sf-job">Resolve energy, breathe, and return to neutral Open L-R.</div>
+        </div>
+      </div>
+
+      <h2>3. Why the 2d6 Bell Curve Feels Like Real Social WCS</h2>
+      <p>Rolling two dice does not produce flat randomness&mdash;a <strong>7 is six times more likely</strong> to land than a 2 or a 12. Slot &amp; Roll puts that math to work on purpose:</p>
+      <ul>
+        <li><strong>6, 7, 8 &mdash; Core Fundamentals (44.4%):</strong> Bread-and-butter WCS grooves that feel effortless with any partner and keep the dance grounded.</li>
+        <li><strong>4, 5, 9, 10 &mdash; Stylistic Tweaks (38.9%):</strong> Timing shifts, extensions, hand changes, and <em>Borrowed Body</em> mechanical textures.</li>
+        <li><strong>2, 3, 11, 12 &mdash; High-Commitment Wildcards (16.7%):</strong> Dramatic freezes, slingshots, blind hand changes, and musical fireworks&mdash;rare enough to feel exciting, never exhausting.</li>
+      </ul>
+
+      <h2>4. The Three Triple Families (Bonus Expansion — 06 &amp; 07)</h2>
+      <p>Layer intentional triple footwork onto any rolled sequence by rolling 1d6 inside one of Fleur de Dance's three functional triple families:</p>
+      <ul>
+        <li><strong style="color:#8B4A2B;">Swinging</strong> <em>(stays in, then moves out)</em> &mdash; Basic: 5th Position Back Rock &rarr; Side Step.</li>
+        <li><strong style="color:#7A2333;">Springing</strong> <em>(moves out, then comes back in)</em> &mdash; Basic: Side Rock &amp; Recover (includes studio signature <em>Swirling Spring</em>!).</li>
+        <li><strong style="color:#2F6E5B;">Driving</strong> <em>(continues to move in a direction)</em> &mdash; Basic: Progressive Passing Triple, Grapevines, Chass&eacute;s &amp; Locks.</li>
+      </ul>
+      <p style="margin-top:2pt;"><strong>Printing Tip:</strong> Mats (<code>01</code>, <code>02</code>, <code>06</code>) print Landscape; Poker Cards (<code>03</code>, <code>07</code>) print Portrait double-sided (<strong>Flip on Long Edge</strong>, 100% scale) to fit standard 2.5"&times;3.5" sleeves. Open <code>app/index.html</code> for offline dice, Dark Mode, 32-Beat tips &amp; Projector Mode.</p>
+
+      <div class="pg-foot">
+        <span>Fleur de Dance &middot; Slot &amp; Roll West Coast Swing Dice Game</span>
+        <span>Page 1 of 2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Teaching & Game Night Playbooks -->
+  <div class="page">
+    <div class="frame">
+      <header style="margin-bottom:10pt;">
+        <div class="eyebrow">Fleur de Dance &middot; Teaching &amp; Event Playbook</div>
+        <h1 class="serif" style="font-size:20pt;">Three Ways to Run Slot &amp; Roll</h1>
+        <div class="gold-rule"></div>
+      </header>
+
+      <h2>A. Private Lessons &amp; Home Partner Practice</h2>
+      <p><em>Goal: Break muscle-memory autopilot and build genuine lead/follow listening inside a safe structure.</em></p>
+      <ol>
+        <li><strong>The Base Roll (5 min):</strong> Roll all 4 slots (1d6 or 2d6). Dance the sequence twice to a slow-to-mid track (90&ndash;104 BPM), speaking each card's <strong>Cue Word</strong> aloud (e.g., <em>Press &rarr; Rotate &rarr; Settle &rarr; Breathe</em>).</li>
+        <li><strong>The Single-Slot Swap (10 min):</strong> Keep Slots 1, 2, and 4 <strong>locked</strong>, then re-roll only <strong>Slot 3 (Accent)</strong> four times in a row. Notice how returning cleanly to the Open L-R Anchor makes every surprise swap feel effortless.</li>
+        <li><strong>The Blind Lead Drill (5 min):</strong> Only the Leader looks at the newly re-rolled Slot 2 or Slot 3 card. Follow dances purely off frame and connection&mdash;zero guessing!</li>
+      </ol>
+
+      <h2>B. Group Class &amp; Studio Practice Jam</h2>
+      <div class="two-col">
+        <div class="box">
+          <h3>10-Minute Warm-Up</h3>
+          <ol>
+            <li>Launch <strong>Studio Projector Mode</strong> in 1d6 Starter.</li>
+            <li>Roll 1 sequence for the whole room.</li>
+            <li>Dance for 90 seconds, rotate partners, hit <strong>Spacebar</strong> for a fresh roll.</li>
+            <li>Repeat 4 rounds&mdash;instant laughter and warm connections!</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>45-Minute Modular Phrasing Workshop</h3>
+          <ol>
+            <li><strong>Hook (5 min):</strong> Explain the Locked Anchor skeleton.</li>
+            <li><strong>Core Round (10 min):</strong> Drill a 6-7-7-6 sequence focusing on Cue Words.</li>
+            <li><strong>Accent Lab (15 min):</strong> Lock 1, 2, 4; let students roll giant dice for Slot 3.</li>
+            <li><strong>32-Beat Phrase Challenge (15 min):</strong> Toggle <em>Phrase Lock</em> and practice hitting Beat 1 of the chorus!</li>
+          </ol>
+        </div>
+      </div>
+
+      <h2>C. Studio Game Night — 3 Ready-to-Run Party Formats</h2>
+      <p>Hand each couple a half-sheet <strong>Game Night Roll Sheet Scorecard</strong> (<code>05_Game_Night_Roll_Sheet_Scorecard.pdf</code>) and a pair of dice (or project the app on the big screen):</p>
+
+      <div class="game-card">
+        <strong class="g-name">1. Roll &amp; Flow (All-Levels Social Mixer)</strong>
+        <p style="margin:3pt 0 0;">Each round (2 minutes), couples roll their 4 slots and draw <strong>1 Twist Card</strong>. Complete the full 4-slot sequence cleanly to the music to earn <strong>+2 pts</strong> (plus <strong>+1 bonus pt</strong> for nailing the Twist!). Rotate partners between rounds so everyone mixes.</p>
+      </div>
+
+      <div class="game-card" style="border-left-color:#7A2333;">
+        <strong class="g-name">2. The Dice Duel (Spotlight Showdown)</strong>
+        <p style="margin:3pt 0 0;">Two or three couples take the center floor and roll <strong>one shared 2d6 sequence + one Twist Card</strong>. They get 30 seconds to whisper their plan, then dance the phrase live to a surprise DJ track. The room votes by applause for <em>Smoothest Connection</em> and <em>Best Musical Hit</em>!</p>
+      </div>
+
+      <div class="game-card" style="border-left-color:#2F6E5B;">
+        <strong class="g-name">3. The Mozart Marathon (Endurance Jam)</strong>
+        <p style="margin:3pt 0 0;">Because Slot 4 loops right back into Slot 1, challenge couples to roll <strong>three sequences in advance</strong> (12 slots total!) and dance all three back-to-back without breaking flow during a single 3-minute song.</p>
+      </div>
+
+      <div class="box box-gold" style="margin-top:6pt;padding:6pt 10pt;">
+        <p style="margin-bottom:0;font-size:8pt;"><strong>32-Beat Phrase Finisher Cheat Sheet:</strong> Rolled <strong>30 beats (+2)</strong> &rarr; add a 2-beat walk extension or extra anchor triple. Rolled <strong>28 (+4)</strong> &rarr; stretch walks into Slow-Slow (1&ndash;4) or add a 4-ct sway. Rolled <strong>26 (+6)</strong> &rarr; tag on a 6-ct Left Side Pass or Sugar Push. Rolled <strong>24 (+8)</strong> &rarr; add an 8-ct Basic Whip or 6-ct Pass + 2-beat anchor hold.</p>
+      </div>
+
+      <div class="box box-accent" style="margin-top:6pt;">
+        <h3 style="color:#7A2333;margin-top:0;">The Practical Reality Check (Floorcraft First)</h3>
+        <p style="margin-bottom:0;">Slot &amp; Roll is a brilliant practice and game-night engine, <strong>never a mandate to ignore the room</strong>. If you roll a Wildcard (2, 3, 11, or 12) and another couple is right behind you, scale the pattern down by 30%, keep turns tight on your center line, or sub in your favorite Core move with a smile. Real WCS connection always beats executing a script!</p>
+      </div>
+
+      <div class="pg-foot">
+        <span>Fleur de Dance &middot; Slot &amp; Roll Facilitator &amp; Play Guide</span>
+        <span>Page 2 of 2</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

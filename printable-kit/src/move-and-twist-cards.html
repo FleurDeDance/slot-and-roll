@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Slot &amp; Roll — Printable Poker-Size Move &amp; Twist Cards (3x3 Duplex)</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #FFFFFF;
+    color: #2A2024;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .serif { font-family: 'Baskerville', 'GFS Baskerville', Georgia, 'Times New Roman', serif; }
+  .gold-rule { width: 1.5in; height: 1.5pt; background: #B08A3E; margin: 6pt auto 0; }
+
+  body { width: 8.5in; background: #FFFFFF; }
+  .sheet {
+    width: 8.5in;
+    height: 11in;
+    padding: 0.25in 0.5in;
+    display: grid;
+    grid-template-columns: repeat(3, 2.5in);
+    grid-template-rows: repeat(3, 3.5in);
+    page-break-after: always;
+    break-after: page;
+  }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  .cell {
+    width: 2.5in;
+    height: 3.5in;
+    border: 0.4pt dashed #C9B99B;
+    padding: 0.08in;
+    position: relative;
+  }
+  .card {
+    width: 100%;
+    height: 100%;
+    border-radius: 7pt;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Move Card Front */
+  .card-move {
+    background: #FAF5EA;
+    border: 1pt solid #CBB68A;
+    padding: 7pt 8pt 6pt;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .c-slot {
+    font-size: 6.7pt; font-weight: 800; letter-spacing: 0.9pt; text-transform: uppercase;
+  }
+  .c-roll {
+    font-size: 13pt; font-weight: 700; color: #2A2024;
+    background: #EFE4CE; border: 0.75pt solid #B08A3E;
+    width: 20pt; height: 20pt; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .c-badges {
+    display: flex; gap: 3.5pt; align-items: center; margin-top: 3pt; flex-wrap: wrap;
+  }
+  .c-tier, .c-ct, .st-pill {
+    font-size: 5.8pt; font-weight: 700; text-transform: uppercase;
+    padding: 1.5pt 4.5pt; border-radius: 99pt;
+  }
+  .c-ct { background: #EAE0CA; color: #2A2024; }
+  .st-pill { background: #2A2024; color: #F5E1A8; }
+  .c-title {
+    font-size: 10.6pt; font-weight: 700; color: #2A2024; line-height: 1.18;
+    margin-top: 5pt; min-height: 26pt;
+  }
+  .c-pill-row {
+    display: flex; flex-wrap: wrap; gap: 3.5pt; align-items: center; margin-top: 3pt;
+  }
+  .c-cueword {
+    display: inline-block;
+    font-size: 6.5pt; font-weight: 700; padding: 1.8pt 6.5pt; border-radius: 99pt;
+    border: 0.5pt solid rgba(176,138,62,0.4);
+  }
+  .c-tf {
+    display: inline-block;
+    font-size: 6.1pt; font-weight: 700; padding: 1.8pt 5.5pt; border-radius: 99pt;
+    border: 0.5pt solid currentColor;
+  }
+  .c-cues {
+    margin-top: 5pt; padding-top: 4.5pt; border-top: 0.6pt dashed #D6C39E;
+    font-size: 6.4pt; line-height: 1.32; color: #4B3C41;
+    display: flex; flex-direction: column; gap: 3.5pt;
+  }
+  .c-cues strong { color: #2A2024; }
+  .card-fc {
+    margin-top: 4pt; background: #FBF0D9; border-left: 2pt solid #C98A1F;
+    padding: 2.5pt 4.5pt; font-size: 5.9pt; color: #6B4710; line-height: 1.25;
+  }
+  .c-foot {
+    margin-top: auto; padding-top: 4pt;
+    font-size: 5.7pt; text-align: center; color: #7B6970;
+    border-top: 0.5pt solid #E5D7BC;
+  }
+
+  /* Twist Card Front */
+  .card-twist {
+    background: linear-gradient(160deg, #2A2024 0%, #3F2C33 100%);
+    border: 1.2pt solid #B08A3E;
+    color: #FAF5EA;
+    padding: 10pt 10pt 7pt;
+    text-align: center;
+  }
+  .tw-top { display: flex; flex-direction: column; gap: 2pt; }
+  .tw-kicker { font-size: 6pt; letter-spacing: 1.6pt; font-weight: 700; color: #E8C97E; }
+  .tw-cat { font-size: 6.8pt; font-style: italic; color: #DDD0B8; }
+  .tw-ornament { font-size: 13pt; color: #C99A3B; margin: 7pt 0 5pt; }
+  .tw-title { font-size: 12.5pt; font-weight: 700; color: #FFFDF8; line-height: 1.18; }
+  .tw-prompt { font-size: 7.8pt; color: #ECE1CD; line-height: 1.38; margin-top: 8pt; }
+  .tw-cue {
+    margin-top: auto; background: rgba(201,154,59,0.2); border: 0.6pt solid #C99A3B;
+    border-radius: 99pt; padding: 3pt 8pt; font-size: 6.8pt; color: #F7E0A3; align-self: center;
+  }
+  .tw-foot { font-size: 5.8pt; color: #C7B69C; margin-top: 8pt; letter-spacing: 0.5pt; }
+
+  /* Reference Card */
+  .card-ref {
+    background: #F4EAD6; border: 1.2pt solid #B08A3E; padding: 9pt 9pt 6pt;
+  }
+  .ref-kicker { font-size: 6pt; letter-spacing: 1.2pt; font-weight: 700; color: #8B4A2B; text-align: center; }
+  .ref-title { font-size: 14pt; font-weight: 700; text-align: center; color: #2A2024; margin-top: 1pt; }
+  .ref-rule { width: 0.9in; height: 1.2pt; background: #B08A3E; margin: 5pt auto 7pt; }
+  .ref-list { padding-left: 11pt; font-size: 6.7pt; line-height: 1.38; color: #3D3035; display: flex; flex-direction: column; gap: 4pt; }
+  .ref-list strong { color: #2A2024; }
+
+  /* Card Backs */
+  .card-back {
+    background: #F1E7D3;
+    border: 1.2pt solid #B08A3E;
+    padding: 7pt;
+  }
+  .card-back-twist {
+    background: #241B1F;
+    border-color: #C99A3B;
+  }
+  .bk-frame {
+    width: 100%; height: 100%;
+    border: 1pt solid #B08A3E;
+    border-radius: 4pt;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10pt; text-align: center;
+  }
+  .bk-studio { font-size: 6.4pt; letter-spacing: 1.8pt; font-weight: 700; color: #8B4A2B; }
+  .card-back-twist .bk-studio { color: #E8C97E; }
+  .bk-ornament { font-size: 16pt; color: #B08A3E; margin: 8pt 0; }
+  .bk-title { font-size: 15pt; font-weight: 700; color: #2A2024; }
+  .card-back-twist .bk-title { color: #FFFDF8; }
+  .bk-slot-pill {
+    margin-top: 10pt; color: #FFFDF8; font-size: 6.4pt; font-weight: 800;
+    letter-spacing: 1pt; padding: 3pt 9pt; border-radius: 99pt;
+  }
+  .bk-sub { font-size: 6.6pt; font-style: italic; color: #5B4A50; margin-top: 7pt; }
+  .card-back-twist .bk-sub { color: #DCD0BC; }
+</style>
+</head>
+<body>
+  <div class="sheet"><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">2</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Double-Hand Shadow Walk-In to Open</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Glide</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Collect both hands on 1–2 into brief side-by-side shadow walks (3–4), then open smoothly to L-R by 7&amp;8.</div>
+                <div><strong>Follow:</strong> Stay grounded in your slot as Lead steps beside you; ride the shared momentum back to your L-R anchor.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Check beside you before stepping into shadow alignment.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">3</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Rolling-Count Sugar Push (Slow 1–4)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Stretch</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Stretch counts 1–4 into two syrupy, slow walks into compression before releasing cleanly on 5–6, anchor 7&amp;8.</div>
+                <div><strong>Follow:</strong> Don&#x27;t rush the arrival—match Lead&#x27;s slowed center through count 4, then rebound crisply into 7&amp;8.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Great for crowded floors—stays compact in place.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">4</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Passing Tuck (Two-Hand → L-R)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Crisp</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Clear the Left Side Pass lane, offer a clean two-hand tuck prep on 3&amp;4, and release right hand for L-R anchor.</div>
+                <div><strong>Follow:</strong> Travel down the slot on 1–2, collect into the brief tuck on 3&amp;4, and turn cleanly into your 5&amp;6 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">5</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Handshake (R-to-R) Pass to L-R</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Flight</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Switch cleanly to Right-to-Right on the anchor prep, pass down the slot, and trade back to L-R on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Keep your frame calm through the hand switch and glide straight down the slot without overturning.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">6</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #1</span>
+              </div>
+              <div class="c-title serif">Left Side Pass</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Roll</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Step off the rail on 1–2 to invite Follow cleanly down your left side; re-center into L-R anchor on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Roll heel-to-toe straight down the slot on 1–2 and settle smoothly behind your front foot on 5&amp;6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">7</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #2</span>
+              </div>
+              <div class="c-title serif">Basic Sugar Push</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Press</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Stay grounded through the floor as Follow arrives into 3&amp;4 compression; avoid chasing or gripping the hands.</div>
+                <div><strong>Follow:</strong> Walk forward with floor pressure into soft compression on 3&amp;4, then absorb away into a settled 5&amp;6 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">8</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #3</span>
+              </div>
+              <div class="c-title serif">Underarm Pass (Right Side)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Flight</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Open the right lane early on 1–2, lift the L-R window above head level on 3&amp;4, and lower smoothly for 5&amp;6.</div>
+                <div><strong>Follow:</strong> Keep walking forward under the raised frame on 1–2 before turning calmly to face Lead on 5&amp;6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">9</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Sugar Tuck (to L-R Exit)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Snap</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Build Sugar Push compression on 3, add a subtle upward tuck-prep on 4, and release into a clean L-R anchor.</div>
+                <div><strong>Follow:</strong> Wait for the compression peak on 3–4 before pivoting cleanly out of the tuck and grounding your 5&amp;6 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">10</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #6</span>
+              </div>
+              <div class="c-title serif">Two-Hand Sugar Push (to L-R Release)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Press</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Connect both hands lightly on 1–2 for balanced double-hand compression on 3&amp;4; drop right hand for L-R anchor.</div>
+                <div><strong>Follow:</strong> Feel even, cushiony tone across both palms on 3&amp;4—no pushing—then settle cleanly into your left-to-right anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">11</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Behind-the-Back Hand-Change Pass</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Flight</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Lead a smooth pass, pass Follow&#x27;s hand behind your back from left to right and back to L-R by count 5&amp;6.</div>
+                <div><strong>Follow:</strong> Keep your hand quiet and predictable at waist height as you pass—trust Lead to pick up the connection.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep elbows close to your torso on busy floors.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #8B4A2B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#8B4A2B;">1. Setup</span>
+                <span class="c-roll serif">12</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Checked Sugar Push w/ Hip Catch</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F7ECE6;color:#8B4A2B;">Cue: Settle</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Absorb compression on 3–4, add a playful second check/rebound on 5–6 with relaxed hips, then anchor 7&amp;8.</div>
+                <div><strong>Follow:</strong> Stay elastic through the double-check—let your hips settle through the floor before releasing to 7&amp;8.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep checks small and centered inside your own slot.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">2</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Reverse Whip w/ Free Spin Exit</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Spot</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Rotate smoothly through Reverse Whip (1–4), release gently into a free spin on 5–6, and catch L-R cleanly on 7&amp;8.</div>
+                <div><strong>Follow:</strong> Keep your axis stacked and spot the slot on 5–6; offer a quiet right hand on 7&amp;8 to reconnect.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Verify the far end of your slot is clear before releasing.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">3</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Basket Whip w/ Double Outside Turn</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Spot</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Load a cushiony Basket on 3&amp;4, give a crisp vertical frame cue on 5 for a clean double turn, reconnect L-R on 7&amp;8.</div>
+                <div><strong>Follow:</strong> Use the floor rebound out of 4 to power compact turns on 5–6, spotting down the slot into your anchor.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep turns tight on your center line.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">4</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Whip w/ Inside Turn</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Rotate</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Bring Follow cleanly across on 3&amp;4, raise L-R frame early on 5 to guide a smooth inside turn, and anchor 7&amp;8.</div>
+                <div><strong>Follow:</strong> Complete your 3&amp;4 redirect before turning inside on 5–6; let your ribs lead the rotation into 7&amp;8.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">5</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Basic Reverse Whip</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Rotate</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Step across the slot on 1–2 into counter-clockwise rotation on 3&amp;4, unwind down the slot on 5–6, anchor 7&amp;8.</div>
+                <div><strong>Follow:</strong> Walk forward on 1–2 and allow Lead to wrap/rotate around your center on 3&amp;4 before walking out cleanly on 5–6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">6</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">8-ct</span>
+                <span class="st-pill">&#9733; 1d6 #1</span>
+              </div>
+              <div class="c-title serif">Basic Whip</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Rotate</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Clear the rail on 1–2, catch gently in closed on 3&amp;4 with rotational body lead, and release straight on 5–6 to 7&amp;8.</div>
+                <div><strong>Follow:</strong> Drive forward down the slot on 1–2, absorb into closed connection on 4, and glide straight out into your 7&amp;8 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">7</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #2</span>
+              </div>
+              <div class="c-title serif">Underarm Outside Turn</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Spot</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Send Follow down your right side on 1–2, shape a clean overhead halo on 3&amp;4 for an outside turn, anchor L-R on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Keep your turn narrow down the slot as you pass under the raised arm, landing centered on 5&amp;6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">8</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #3</span>
+              </div>
+              <div class="c-title serif">Left Side Pass w/ Inside Turn</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Rotate</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Open the left rail on 1–2 and offer an early, relaxed overhead prep on 2–3 to guide a smooth inside turn into 5&amp;6.</div>
+                <div><strong>Follow:</strong> Finish walking past on 2 before turning counter-clockwise smoothly through 3&amp;4 into your grounded L-R anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#8B4A2B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#8B4A2B;">SLOT 1 &middot; SETUP</div>
+                <div class="bk-sub">Establish Slot &amp; Connection</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">9</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                <span class="st-pill">&#9733; 1d6 #6</span>
+              </div>
+              <div class="c-title serif">Whip w/ Outside Turn</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Shape</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Hit a grounded closed catch on 4, then guide a smooth clockwise outside turn on 5–6, catching L-R on 7&amp;8.</div>
+                <div><strong>Follow:</strong> Stay connected through your back on 4 so the outside turn on 5–6 flows effortlessly out of your center.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">10</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                <span class="st-pill">&#9733; 1d6 #5</span>
+              </div>
+              <div class="c-title serif">Basic Basket Whip</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Press</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Use two-hand entry to guide Follow into a soft shoulder-height basket on 3&amp;4, release straight out on 5–6 to L-R anchor.</div>
+                <div><strong>Follow:</strong> Settle gently into the basket stretch on 4 with soft elbows before launching cleanly down the slot on 5–6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">11</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Double-Turn Left Side Pass</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Snap</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Prep cleanly on 2 with quiet vertical framing so Follow has clear space for a crisp double inside turn into 5&amp;6.</div>
+                <div><strong>Follow:</strong> Pull your arms close to your frame and spot the far wall twice through 3&amp;4 before braking into 5&amp;6.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Leave extra overhead space and avoid drifting sideways.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #48607A;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#48607A;">2. Redirect</span>
+                <span class="c-roll serif">12</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Hammerlock / Cuddle Whip to Open</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E9EEF4;color:#48607A;">Cue: Shape</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Keep Follow&#x27;s arm completely relaxed at waist level into the cuddle/hammerlock on 3&amp;4; unwind cleanly to L-R on 5–8.</div>
+                <div><strong>Follow:</strong> Never force the shoulder—let your torso turn with the wrap on 3&amp;4 and unroll smoothly into your 7&amp;8 anchor.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Zero arm-pulling; move strictly from the torso.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">2</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Slingshot (Elastic Launch to Anchor)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Stretch</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Build deep, upright elastic leverage on 3–4 as Follow draws back, then glide past cleanly into a dramatic 7&amp;8 anchor.</div>
+                <div><strong>Follow:</strong> Stay 100% upright over your own feet as you load the elastic stretch on 3–4, then release smoothly down the slot.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> 100% feet-on-floor; verify clear slot behind Follow.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">3</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Reverse Same Side Whip (Stop-and-Go)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Snap</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Start a Right Side Pass on 1–2, softly check Follow&#x27;s shoulder blade on count 4, rebound down the slot 5–6, anchor 7&amp;8.</div>
+                <div><strong>Follow:</strong> Travel down the slot on 1–2, hit a crisp grounded forward check on 4 when caught, then rebound back cleanly into 7&amp;8.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep the count-4 check cushioned and compact.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">4</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Body Roll / Wave in Sugar Push</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Shape</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Hold steady, grounded compression on 3–4–5–6 so Follow (or both partners) can ripple a slow wave before anchoring 7&amp;8.</div>
+                <div><strong>Follow:</strong> Initiate the wave smoothly from ribs to hips on 3–6 while keeping weight anchored through your feet into 7&amp;8.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">5</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Delayed Walks (Slow-Slow 1–4) Pass</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Roll</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Take two lush, slow 2-beat walks on 1–2 and 3–4 before finishing the pass on 5&amp;6 and anchoring 7&amp;8.</div>
+                <div><strong>Follow:</strong> Stretch every inch of your heel-to-toe roll across counts 1–4; resist rushing into the triple until Lead accelerates.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">6</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Anchor Play (Hitch / Slide)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Crisp</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Dance a clean Sugar Push or Side Pass (1–4) and leave calm space on 5&amp;6 for crisp anchor footwork or slides.</div>
+                <div><strong>Follow:</strong> Keep your anchor grounded in place on 5&amp;6 while playing with a clean hitch, heel-slide, or crisp rhythm variation.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#48607A;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#48607A;">SLOT 2 &middot; REDIRECT</div>
+                <div class="bk-sub">Turns, Whips &amp; Rotational Flow</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">7</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Sugar Push w/ Level Settle</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Settle</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Soften your knees slightly into the floor on 3&amp;4 compression to create a smooth downward musical accent, then rise on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Mirror the soft knee settle into the floor on 3&amp;4 without hunching your posture, gliding back up into 5&amp;6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">8</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Hesitation / Check &amp; Release</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Breathe</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Create a brief, unmistakable hover/hesitation on beat 3 or 4 mid-pattern, then release smoothly into your 5&amp;6 anchor.</div>
+                <div><strong>Follow:</strong> Listen for the sudden quiet pause on 3–4—fill the stillness with poise rather than stepping early.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">9</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Syncopated Walks (1–&amp;2–3&amp;4)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Crisp</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Cue a crisp ball-change or quick-quick syncopation on counts 1–&amp;2 down the slot, resolving cleanly to L-R anchor on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Stay light on the balls of your feet for the quick syncopation while keeping your upper frame quiet and connected.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">10</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Cut-Off / Redirected Pass</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Snap</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Start a pass on 1–2, gently step across the slot on 3–4 to redirect Follow back the opposite way on 5–6, anchor 7&amp;8.</div>
+                <div><strong>Follow:</strong> Stay centered over your feet on 3–4 so you can pivot smoothly when Lead closes the lane and sends you back.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">11</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Rondé / Sweep into Anchor</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Shape</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Offer an open, unhurried anchor window on 5–6 before settling on 7&amp;8 so a low floor rondé can sweep cleanly.</div>
+                <div><strong>Follow:</strong> Trace a controlled, low-to-the-floor semicircle with your free toe on 5–6, keeping the sweep strictly inside your slot.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep the sweeping toe glued to the floor and tight to your slot.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #7A2333;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#7A2333;">3. Accent</span>
+                <span class="c-roll serif">12</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Full 2-Beat Musical Freeze &amp; Break</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#F6E7EA;color:#7A2333;">Cue: Snap</span>
+                <span class="c-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Hit a crisp, total body freeze on counts 4–5 (2 full beats of stillness), then melt smoothly into your 7&amp;8 anchor.</div>
+                <div><strong>Follow:</strong> Lock your frame into sharp, balanced stillness on counts 4–5—no wobbling—and breathe back into motion on 6–7&amp;8.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Stop over your own standing foot so zero momentum spills.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">2</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Shadow Walk-Around to Open Release</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Glide</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Curve gently around a shared center axis for 4 smooth counts, opening out effortlessly to Neutral Open L-R on 7&amp;8.</div>
+                <div><strong>Follow:</strong> Match Lead&#x27;s curved walking arc with calm posture, re-establishing the main slot cleanly on 7&amp;8.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep the walk-around circle tight and centered.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">3</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Slow 4-Count Gather to Stillness Anchor</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Breathe</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Take 4 unhurried counts to gather close and drift back to Open L-R, finishing in a whisper-quiet 7&amp;8 anchor.</div>
+                <div><strong>Follow:</strong> Exhale and let all leftover rotational energy dissolve—arrive at 7&amp;8 completely neutral and ready for Count 1.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Ideal reset after a high-energy Accent.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">4</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Two-Hand Gather, Sway &amp; Release</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Breathe</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Offer both hands on 1–2, share one easy side-to-side sway on 3–4, and release right hand to Neutral Open L-R on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Let your ribcage follow the soft sway on 3–4 before settling cleanly back into L-R anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#7A2333;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#7A2333;">SLOT 3 &middot; ACCENT</div>
+                <div class="bk-sub">Musicality, Pause &amp; Texture</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">5</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">Inside Roll / Sugar Roll</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Roll</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Bring Follow in like a Sugar Push on 1–2, guide a soft, unhurried inside roll out on 3&amp;4, and settle to Neutral L-R on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Keep the inside roll smooth and low-effort—no forced spin—letting it unwind naturally into your calm 5&amp;6 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">6</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #1</span>
+              </div>
+              <div class="c-title serif">Clean Left Side Pass</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Roll</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Zero flash—just a silky, well-timed Left Side Pass that restores clean slot alignment and neutral L-R anchor.</div>
+                <div><strong>Follow:</strong> Enjoy the simplicity: smooth heel-to-toe walks down the slot and a grounded, balanced 5&amp;6 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">7</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #2</span>
+              </div>
+              <div class="c-title serif">Neutral Sugar Push (Breath &amp; Re-Center)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Breathe</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Re-establish comfortable everyday tone on 3&amp;4 compression and take a shared breath into Neutral L-R on 5&amp;6.</div>
+                <div><strong>Follow:</strong> Reset your posture, soften your shoulders, and meet Lead in an effortless, centered 5&amp;6 anchor.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">8</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#E5F0EC;color:#225646;">Core</span>
+                <span class="c-ct">6-ct</span>
+                <span class="st-pill">&#9733; 1d6 #3</span>
+              </div>
+              <div class="c-title serif">Easy Underarm Walk-Through</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Flight</span>
+                <span class="c-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Lift a relaxed L-R arch and let Follow stroll cleanly under to the other end of the slot, settling into Neutral L-R.</div>
+                <div><strong>Follow:</strong> Keep the turn unhurried and linear—walk straight through the frame and land calmly on 5&amp;6.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">9</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                <span class="st-pill">&#9733; 1d6 #5</span>
+              </div>
+              <div class="c-title serif">Closed-Position Sway to Open</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Shape</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Gather softly into Closed Position on 1–2, take a calm 2-beat sway on 3–4, and open smoothly back to L-R on 5–8.</div>
+                <div><strong>Follow:</strong> Melt comfortably into closed connection on 3–4 before opening out with fresh, neutral leverage on 7&amp;8.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">10</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7EDD5;color:#7F5512;">Tweak</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">Extended 8-Count Anchor Reset</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Settle</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Finish a basic pass or push by count 4, then add two grounded, unhurried anchor triples (5&amp;6, 7&amp;8) to re-sync with the music.</div>
+                <div><strong>Follow:</strong> Stay back in your anchor through both triples—feel the floor beneath you and wait cleanly for the next Count 1.</div>
+              </div>
+              
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">11</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">6-ct</span>
+                
+              </div>
+              <div class="c-title serif">No-Hands Anchor Catch &amp; Reconnect</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Breathe</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Release L-R briefly on 3–4 during a calm pass, anchor face-to-face with eye contact, and reconnect L-R smoothly on 6.</div>
+                <div><strong>Follow:</strong> Keep your own rhythm and slot line steady while disconnected, offering a quiet right hand on beat 6.</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Stay strictly inside your own slot while hands-free.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-move" style="border-top: 4pt solid #2F6E5B;">
+              <div class="card-head">
+                <span class="c-slot" style="color:#2F6E5B;">4. Reset</span>
+                <span class="c-roll serif">12</span>
+              </div>
+              <div class="c-badges">
+                <span class="c-tier" style="background:#F7E4E8;color:#7A2333;">Wildcard</span>
+                <span class="c-ct">8-ct</span>
+                
+              </div>
+              <div class="c-title serif">360° Walk-Around (opt. Role-Switch)</div>
+              <div class="c-pill-row">
+                <span class="c-cueword" style="background:#E6F1ED;color:#2F6E5B;">Cue: Glide</span>
+                <span class="c-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span>
+              </div>
+              <div class="c-cues">
+                <div><strong>Lead:</strong> Walk smoothly 360° around your partner into Neutral L-R on 7&amp;8. Optional Game Night bonus: smoothly steal/switch roles!</div>
+                <div><strong>Follow:</strong> Match the playful 360° orbit to neutral L-R—or accept the playful role-switch if you&#x27;re both game for the next roll!</div>
+              </div>
+              <div class="card-fc"><strong>Floorcraft:</strong> Keep the orbit compact; confirm role-switch with eye contact.</div>
+              <div class="c-foot">Open L-R Anchor &rarr; Open L-R Anchor</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Connection &amp; Feel</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Softest Frame Possible</div>
+              <div class="tw-prompt">Dance the entire 4-slot sequence at 30% tone—featherlight connection, zero gripping.</div>
+              <div class="tw-cue">Cue Word: <strong>Breathe</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back" style="--bk-accent:#2F6E5B;">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2F6E5B;">SLOT 4 &middot; RESET</div>
+                <div class="bk-sub">Resolve, Breathe &amp; Re-Center</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Connection &amp; Feel</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">No-Look Anchor</div>
+              <div class="tw-prompt">Find Slot 4&#x27;s final anchor purely through body and hand connection (eyes straight ahead).</div>
+              <div class="tw-cue">Cue Word: <strong>Press</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Connection &amp; Feel</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Featherweight Compression</div>
+              <div class="tw-prompt">Make Slot 1&#x27;s compression quiet and cushioned—imagine holding a delicate pastry between your palms.</div>
+              <div class="tw-cue">Cue Word: <strong>Settle</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Connection &amp; Feel</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Slip &amp; Grip (Floor Friction)</div>
+              <div class="tw-prompt">Play with foot-to-floor friction: glide with silky, low-friction slides on Slots 1–2, then press and grip decisively into the floor on Slots 3–4.</div>
+              <div class="tw-cue">Cue Word: <strong>Press</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Connection &amp; Feel</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Two-Finger Connection</div>
+              <div class="tw-prompt">Connect L-to-R with just two relaxed fingers (no thumbs!) through Slot 1 and Slot 4.</div>
+              <div class="tw-cue">Cue Word: <strong>Flight</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Connection &amp; Feel</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Breathe Together on Slot 4</div>
+              <div class="tw-prompt">Take one shared, audible exhale together as you settle into Slot 4&#x27;s final anchor.</div>
+              <div class="tw-cue">Cue Word: <strong>Breathe</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Musicality &amp; Phrasing</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Quiet Hush on Slot 3</div>
+              <div class="tw-prompt">Make Slot 3&#x27;s Accent tiny, understated, and whisper-quiet instead of big.</div>
+              <div class="tw-cue">Cue Word: <strong>Settle</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Musicality &amp; Phrasing</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Double-Time Your Anchor</div>
+              <div class="tw-prompt">Add a crisp syncopation or double-time rhythm to at least one anchor in your sequence.</div>
+              <div class="tw-cue">Cue Word: <strong>Crisp</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Musicality &amp; Phrasing</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Crisp Freeze on 4</div>
+              <div class="tw-prompt">Hit one clean, deliberate micro-freeze on beat 4 of Slot 3 before releasing.</div>
+              <div class="tw-cue">Cue Word: <strong>Snap</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Musicality &amp; Phrasing</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Stretch Slot 1</div>
+              <div class="tw-prompt">Dance Slot 1&#x27;s opening walks with relaxed half-time energy, then snap cleanly into Slot 2.</div>
+              <div class="tw-cue">Cue Word: <strong>Stretch</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Musicality &amp; Phrasing</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Match the Vocal</div>
+              <div class="tw-prompt">Shape Slot 3&#x27;s Accent to mirror the singer or lead instrument in the music right now.</div>
+              <div class="tw-cue">Cue Word: <strong>Shape</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Musicality &amp; Phrasing</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">+2 Beat Phrase Extension</div>
+              <div class="tw-prompt">Add a smooth 2-beat walk-walk or anchor extension anywhere to land squarely on the next musical 1.</div>
+              <div class="tw-cue">Cue Word: <strong>Glide</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Playful &amp; Social</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Hold Eye Contact Through Slot 2</div>
+              <div class="tw-prompt">Maintain warm, playful eye contact all the way through your Slot 2 Redirect.</div>
+              <div class="tw-cue">Cue Word: <strong>Spot</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Playful &amp; Social</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Mirror Your Partner</div>
+              <div class="tw-prompt">On Slot 4&#x27;s final anchor, mirror whatever footwork or styling your partner offers.</div>
+              <div class="tw-cue">Cue Word: <strong>Shape</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Playful &amp; Social</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Trade a Smile on Every Anchor</div>
+              <div class="tw-prompt">Reset connection with a genuine smile at the end of all four slots.</div>
+              <div class="tw-cue">Cue Word: <strong>Breathe</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Playful &amp; Social</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Swap Partners After Slot 4</div>
+              <div class="tw-prompt">After resolving cleanly to Neutral Open L-R, rotate to a new partner for the next roll!</div>
+              <div class="tw-cue">Cue Word: <strong>Flight</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Playful &amp; Social</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Micro-Pause Before Slot 1</div>
+              <div class="tw-prompt">Hold 2 beats of playful anticipation in your opening anchor before launching Count 1.</div>
+              <div class="tw-cue">Cue Word: <strong>Breathe</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Playful &amp; Social</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Floorcraft Ninja</div>
+              <div class="tw-prompt">Shrink your entire slot by 30% as if dancing on a packed Saturday-night social floor.</div>
+              <div class="tw-cue">Cue Word: <strong>Crisp</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Artistic Expression</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Contrast Your Texture</div>
+              <div class="tw-prompt">Dance Slots 1–2 with liquid, legato smoothness, then make Slot 3 sharp, crisp, and staccato.</div>
+              <div class="tw-cue">Cue Word: <strong>Shape</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div></div><div class="sheet"><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Artistic Expression</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Storyteller’s Mood</div>
+              <div class="tw-prompt">Choose a clear character—playful, sultry, dramatic, or joyful—and color every walk and posture line with that mood.</div>
+              <div class="tw-cue">Cue Word: <strong>Breathe</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Artistic Expression</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Paint With Your Free Arm</div>
+              <div class="tw-prompt">Let your free arm finish each line organically from your ribcage and back—never frozen, never rushed.</div>
+              <div class="tw-cue">Cue Word: <strong>Shape</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Artistic Expression</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Shadow &amp; Light (Dynamic Scale)</div>
+              <div class="tw-prompt">Make Slots 1–2 bold and expansive down the slot, then draw Slot 3 into an intimate, magnetic whisper.</div>
+              <div class="tw-cue">Cue Word: <strong>Stretch</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Artistic Expression</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Own the Stillness</div>
+              <div class="tw-prompt">Claim one moment of complete, poised stillness on an anchor—let the music breathe around your shape.</div>
+              <div class="tw-cue">Cue Word: <strong>Settle</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-twist">
+              <div class="tw-top">
+                <span class="tw-kicker">GAME NIGHT TWIST</span>
+                <span class="tw-cat">Artistic Expression</span>
+              </div>
+              <div class="tw-ornament">&#10022;</div>
+              <div class="tw-title serif">Echo the Instrument</div>
+              <div class="tw-prompt">Trace a guitar riff, horn swell, or vocal run with your styling or upper body during Slot 3.</div>
+              <div class="tw-cue">Cue Word: <strong>Glide</strong></div>
+              <div class="tw-foot">Fleur de Dance &middot; Slot &amp; Roll</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-ref">
+              <div class="ref-kicker">UNIVERSAL KEY &amp; RULES</div>
+              <div class="ref-title serif">Slot &amp; Roll</div>
+              <div class="ref-rule"></div>
+              <ul class="ref-list">
+                <li><strong>Lock:</strong> Every card starts &amp; ends in Open L-R Anchor (Lead L / Follow R free).</li>
+                <li><strong>4 Slots:</strong> 1. Setup &rarr; 2. Redirect &rarr; 3. Accent &rarr; 4. Reset.</li>
+                <li><strong>2d6 Curve:</strong> 6&ndash;8 Core (44%) &middot; 4&ndash;5, 9&ndash;10 Tweaks (39%) &middot; 2&ndash;3, 11&ndash;12 Wildcards (17%).</li>
+                <li><strong>Loop:</strong> Slot 4 resolves cleanly back into Slot 1.</li>
+                <li><strong>Safety:</strong> 100% upright, feet-on-floor WCS.</li>
+              </ul>
+              <div class="c-foot">Fleur de Dance &middot; WCS Dice Game</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-ref">
+              <div class="ref-kicker">32-BEAT PHRASE FINISHER</div>
+              <div class="ref-title serif">Extension Guide</div>
+              <div class="ref-rule"></div>
+              <ul class="ref-list">
+                <li><strong>Need +2 (30 &rarr; 32):</strong> Add a 2-beat Walk-Walk extension, an extra Anchor Triple (7&amp;8), or a 2-beat compression hover.</li>
+                <li><strong>Need +4 (28 &rarr; 32):</strong> Stretch walks into Slow-Slow (1&ndash;4), split +2/+2 across Slots 1 &amp; 4, or add a 4-beat Sway.</li>
+                <li><strong>Need +6 (26 &rarr; 32):</strong> Tag on one 6-ct Left Side Pass or Neutral Sugar Push after Slot 4.</li>
+                <li><strong>Need +8 (24 &rarr; 32):</strong> Add an 8-ct Basic Whip or a 6-ct Pass + 2-beat Anchor Hold!</li>
+              </ul>
+              <div class="c-foot">Land cleanly on Beat 1 of the next phrase</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-ref">
+              <div class="ref-kicker">FLEUR DE DANCE TAXONOMY</div>
+              <div class="ref-title serif">Triple Families</div>
+              <div class="ref-rule"></div>
+              <ul class="ref-list">
+                <li><strong style="color:#8B4A2B;">Swinging:</strong> Stays in, then moves out <em>(Basic: 5th Position Back Rock &rarr; Side Step)</em>.</li>
+                <li><strong style="color:#7A2333;">Springing:</strong> Moves out, then comes back in <em>(Basic: Side Rock &amp; Recover · Swirling Spring)</em>.</li>
+                <li><strong style="color:#2F6E5B;">Driving:</strong> Continues to move in one direction <em>(Basic: Progressive Pass, Grapevines, Chass&eacute;, Locks)</em>.</li>
+              </ul>
+              <div class="c-foot">See Deck 07 for all 18 Triple Variation Cards</div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-ref">
+              <div class="ref-kicker">STUDIO GAME NIGHT</div>
+              <div class="ref-title serif">3 Party Formats</div>
+              <div class="ref-rule"></div>
+              <ul class="ref-list">
+                <li><strong>Roll &amp; Flow:</strong> 2-min rounds. Roll 4 slots + 1 Twist Card. Clean phrase = +2 pts, Twist = +1 bonus pt!</li>
+                <li><strong>The Dice Duel:</strong> 2&ndash;3 couples dance the same 2d6 roll + Twist live to a surprise track; room cheers for connection &amp; musicality!</li>
+                <li><strong>Mozart Marathon:</strong> Pre-roll 3 sequences (12 slots) and chain them seamlessly without stopping!</li>
+              </ul>
+              <div class="c-foot">Fleur de Dance &middot; Floorcraft First</div>
+            </div>
+            </div></div><div class="sheet sheet-back"><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2A2024;">QUICK REFERENCE</div>
+                <div class="bk-sub">West Coast Swing Dice Game</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back card-back-twist">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Twist Card</div>
+                <div class="bk-slot-pill" style="background:#B08A3E;color:#2A2024;">GAME NIGHT CHALLENGE</div>
+                <div class="bk-sub">Draw 1 per round for bonus style</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2A2024;">QUICK REFERENCE</div>
+                <div class="bk-sub">West Coast Swing Dice Game</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2A2024;">QUICK REFERENCE</div>
+                <div class="bk-sub">West Coast Swing Dice Game</div>
+              </div>
+            </div>
+            </div><div class="cell">
+            <div class="card card-back">
+              <div class="bk-frame">
+                <div class="bk-studio">FLEUR DE DANCE</div>
+                <div class="bk-ornament">&#10022;</div>
+                <div class="bk-title serif">Slot &amp; Roll</div>
+                <div class="bk-slot-pill" style="background:#2A2024;">QUICK REFERENCE</div>
+                <div class="bk-sub">West Coast Swing Dice Game</div>
+              </div>
+            </div>
+            </div></div>
+</body>
+</html>

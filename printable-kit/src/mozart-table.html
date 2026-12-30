@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Slot &amp; Roll — 2d6 Full Mozart Master Table</title>
+<style>
+  @page { size: 11in 8.5in; margin: 0; }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #FFFFFF;
+    color: #2A2024;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .serif { font-family: 'Baskerville', 'GFS Baskerville', Georgia, 'Times New Roman', serif; }
+  .gold-rule { width: 1.5in; height: 1.5pt; background: #B08A3E; margin: 6pt auto 0; }
+
+  body { width: 11in; height: 8.5in; background: #F1E7D3; padding: 0.22in; }
+  .sheet {
+    width: 100%; height: 100%;
+    background: #FAF5EA;
+    border: 1.5pt solid #B08A3E;
+    padding: 0.16in 0.24in 0.14in;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .top-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 14pt;
+    border-bottom: 1pt solid #D6C39E; padding-bottom: 6pt;
+  }
+  .eyebrow { font-size: 6.8pt; letter-spacing: 2pt; text-transform: uppercase; color: #8B4A2B; font-weight: 700; }
+  h1 { font-size: 18pt; font-weight: 600; color: #2A2024; line-height: 1.05; }
+  .sub { font-size: 8pt; font-style: italic; color: #5B4A50; margin-top: 1pt; }
+  .key-box {
+    background: #F1E7D3; border: 0.75pt solid #CBB68A; border-radius: 4pt;
+    padding: 5pt 9pt; font-size: 7.2pt; line-height: 1.4;
+  }
+  .key-box strong { color: #8B4A2B; }
+  .bell-mini {
+    display: flex; flex-direction: column; align-items: center;
+    background: #F5ECDC; border: 0.75pt solid #D6C39E; border-radius: 4pt; padding: 4pt 8pt 3pt;
+  }
+  .bell-title { font-size: 6.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6pt; color: #5B4A50; margin-bottom: 3pt; }
+  .bell-chart { display: flex; align-items: flex-end; gap: 3pt; height: 32pt; }
+  .b-col { display: flex; flex-direction: column; align-items: center; width: 11pt; }
+  .b-bar { width: 9pt; border-radius: 2pt 2pt 0 0; }
+  .b-num { font-size: 5.8pt; font-weight: 700; color: #2A2024; margin-top: 1pt; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 6pt; flex: 1; }
+  th {
+    background: #EFE4CE;
+    padding: 4.5pt 6pt;
+    text-align: left;
+    border-bottom: 1.25pt solid #B08A3E;
+    width: 22.8%;
+  }
+  th.roll-th { width: 8.8%; text-align: center; border-top: 2.5pt solid #B08A3E; }
+  .slot-h-num { font-family: 'Baskerville', Georgia, serif; font-size: 9.2pt; font-weight: 700; color: #2A2024; }
+  .slot-h-job { font-size: 6.3pt; color: #5B4A50; font-weight: 500; }
+  td {
+    padding: 3.4pt 6pt;
+    border-bottom: 0.6pt solid #DED1B8;
+    border-right: 0.5pt solid #E6DAC4;
+    vertical-align: middle;
+  }
+  td:last-child { border-right: none; }
+  td.roll-td { text-align: center; padding: 2.5pt 4pt; }
+  .roll-n { font-size: 11.5pt; font-weight: 700; line-height: 1; color: #2A2024; }
+  .roll-p { font-size: 5.8pt; font-weight: 700; margin-top: 1pt; text-transform: uppercase; }
+  .mv-name { font-size: 8.3pt; font-weight: 600; color: #2A2024; line-height: 1.15; }
+  .mv-sub { font-size: 6.4pt; color: #5B4A50; margin-top: 1pt; }
+  .mv-sub strong { color: #2A2024; }
+  footer {
+    margin-top: 5pt;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 6.9pt; color: #5B4A50;
+  }
+  .swatch { display: inline-block; width: 7pt; height: 7pt; border-radius: 2pt; vertical-align: middle; margin-right: 3pt; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow">Fleur de Dance &middot; West Coast Swing &middot; 2d6 Full Mozart Master Table</div>
+        <h1 class="serif">Slot &amp; Roll &mdash; Bell-Curve Master Sheet</h1>
+        <div class="sub">Roll 2 dice per slot (11 options &times; 4 slots = 14,641 seamless WCS sequences)</div>
+      </div>
+      <div class="key-box">
+        <div><strong>Entry/Exit Lock:</strong> Open L-to-R at Anchor &middot; Lead L / Follow R free on Ct 1</div>
+        <div><strong>Safety:</strong> 100% Upright, Feet-on-Floor &middot; <strong>Loop:</strong> Slot 4 &rarr; Slot 1 seamless</div>
+      </div>
+      <div class="bell-mini">
+        <div class="bell-title">2d6 Bell Curve (7 is 6&times; likelier than 2/12)</div>
+        <div class="bell-chart"><div class="b-col"><div class="b-bar" style="height:10pt;background:#7A2333;"></div><div class="b-num">2</div></div><div class="b-col"><div class="b-bar" style="height:14pt;background:#7A2333;"></div><div class="b-num">3</div></div><div class="b-col"><div class="b-bar" style="height:18pt;background:#B08A3E;"></div><div class="b-num">4</div></div><div class="b-col"><div class="b-bar" style="height:22pt;background:#B08A3E;"></div><div class="b-num">5</div></div><div class="b-col"><div class="b-bar" style="height:26pt;background:#2F6E5B;"></div><div class="b-num">6</div></div><div class="b-col"><div class="b-bar" style="height:30pt;background:#2F6E5B;"></div><div class="b-num">7</div></div><div class="b-col"><div class="b-bar" style="height:26pt;background:#2F6E5B;"></div><div class="b-num">8</div></div><div class="b-col"><div class="b-bar" style="height:22pt;background:#B08A3E;"></div><div class="b-num">9</div></div><div class="b-col"><div class="b-bar" style="height:18pt;background:#B08A3E;"></div><div class="b-num">10</div></div><div class="b-col"><div class="b-bar" style="height:14pt;background:#7A2333;"></div><div class="b-num">11</div></div><div class="b-col"><div class="b-bar" style="height:10pt;background:#7A2333;"></div><div class="b-num">12</div></div></div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="roll-th"><div class="slot-h-num">2d6</div><div class="slot-h-job">Sum</div></th>
+          <th style="border-top: 2.5pt solid #8B4A2B;"><div class="slot-h-num">1. Setup</div><div class="slot-h-job">Establish Slot &amp; Connection</div></th><th style="border-top: 2.5pt solid #48607A;"><div class="slot-h-num">2. Redirect</div><div class="slot-h-job">Turns, Whips &amp; Rotational Flow</div></th><th style="border-top: 2.5pt solid #7A2333;"><div class="slot-h-num">3. Accent</div><div class="slot-h-job">Musicality, Pause &amp; Texture</div></th><th style="border-top: 2.5pt solid #2F6E5B;"><div class="slot-h-num">4. Reset</div><div class="slot-h-job">Resolve, Breathe &amp; Re-Center</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:#F8ECEE;"><td class="roll-td" style="border-left:4pt solid #7A2333;"><div class="roll-n serif">2</div><div class="roll-p" style="color:#7A2333;">Wild &middot; 2.8%</div></td><td><div class="mv-line"><span class="mv-name serif">Double-Hand Shadow Walk-In to Open</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Glide</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Reverse Whip w/ Free Spin Exit</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Spot</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Slingshot (Elastic Launch to Anchor)</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Stretch</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Shadow Walk-Around to Open Release</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Glide</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#F8ECEE;"><td class="roll-td" style="border-left:4pt solid #7A2333;"><div class="roll-n serif">3</div><div class="roll-p" style="color:#7A2333;">Wild &middot; 5.6%</div></td><td><div class="mv-line"><span class="mv-name serif">Rolling-Count Sugar Push (Slow 1–4)</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Stretch</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Basket Whip w/ Double Outside Turn</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Spot</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Reverse Same Side Whip (Stop-and-Go)</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Snap</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Slow 4-Count Gather to Stillness Anchor</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Breathe</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#FAF4E5;"><td class="roll-td" style="border-left:4pt solid #B08A3E;"><div class="roll-n serif">4</div><div class="roll-p" style="color:#B08A3E;">Tweak &middot; 8.3%</div></td><td><div class="mv-line"><span class="mv-name serif">Passing Tuck (Two-Hand → L-R)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Crisp</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Whip w/ Inside Turn</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Rotate</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Body Roll / Wave in Sugar Push</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Shape</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Two-Hand Gather, Sway &amp; Release</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Breathe</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#FAF4E5;"><td class="roll-td" style="border-left:4pt solid #B08A3E;"><div class="roll-n serif">5</div><div class="roll-p" style="color:#B08A3E;">Tweak &middot; 11.1%</div></td><td><div class="mv-line"><span class="mv-name serif">Handshake (R-to-R) Pass to L-R</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Flight</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Basic Reverse Whip</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Rotate</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Delayed Walks (Slow-Slow 1–4) Pass</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Roll</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Inside Roll / Sugar Roll</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Roll</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#EEF5F2;"><td class="roll-td" style="border-left:4pt solid #2F6E5B;"><div class="roll-n serif">6</div><div class="roll-p" style="color:#2F6E5B;">Core &middot; 13.9%</div></td><td><div class="mv-line"><span class="mv-name serif">Left Side Pass</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Roll</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Basic Whip</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Rotate</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Anchor Play (Hitch / Slide)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Crisp</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Clean Left Side Pass</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Roll</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td></tr><tr style="background:#EEF5F2;"><td class="roll-td" style="border-left:4pt solid #2F6E5B;"><div class="roll-n serif">7</div><div class="roll-p" style="color:#2F6E5B;">Core &middot; 16.7%</div></td><td><div class="mv-line"><span class="mv-name serif">Basic Sugar Push</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Press</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Underarm Outside Turn</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Spot</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Sugar Push w/ Level Settle</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Settle</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Neutral Sugar Push (Breath &amp; Re-Center)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Breathe</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#EEF5F2;"><td class="roll-td" style="border-left:4pt solid #2F6E5B;"><div class="roll-n serif">8</div><div class="roll-p" style="color:#2F6E5B;">Core &middot; 13.9%</div></td><td><div class="mv-line"><span class="mv-name serif">Underarm Pass (Right Side)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Flight</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Left Side Pass w/ Inside Turn</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Rotate</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Hesitation / Check &amp; Release</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Breathe</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Easy Underarm Walk-Through</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Flight</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td></tr><tr style="background:#FAF4E5;"><td class="roll-td" style="border-left:4pt solid #B08A3E;"><div class="roll-n serif">9</div><div class="roll-p" style="color:#B08A3E;">Tweak &middot; 11.1%</div></td><td><div class="mv-line"><span class="mv-name serif">Sugar Tuck (to L-R Exit)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Snap</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Whip w/ Outside Turn</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Shape</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Syncopated Walks (1–&amp;2–3&amp;4)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Crisp</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Closed-Position Sway to Open</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Shape</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#FAF4E5;"><td class="roll-td" style="border-left:4pt solid #B08A3E;"><div class="roll-n serif">10</div><div class="roll-p" style="color:#B08A3E;">Tweak &middot; 8.3%</div></td><td><div class="mv-line"><span class="mv-name serif">Two-Hand Sugar Push (to L-R Release)</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Press</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Basic Basket Whip</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Press</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Cut-Off / Redirected Pass</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Snap</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Extended 8-Count Anchor Reset</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Settle</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#F8ECEE;"><td class="roll-td" style="border-left:4pt solid #7A2333;"><div class="roll-n serif">11</div><div class="roll-p" style="color:#7A2333;">Wild &middot; 5.6%</div></td><td><div class="mv-line"><span class="mv-name serif">Behind-the-Back Hand-Change Pass</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Flight</strong> &middot; <span style="color:#2F6E5B;font-weight:700;">Driving</span></div></td><td><div class="mv-line"><span class="mv-name serif">Double-Turn Left Side Pass</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Snap</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Rondé / Sweep into Anchor</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Shape</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">No-Hands Anchor Catch &amp; Reconnect</span></div><div class="mv-sub">6-ct &middot; Cue: <strong>Breathe</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr><tr style="background:#F8ECEE;"><td class="roll-td" style="border-left:4pt solid #7A2333;"><div class="roll-n serif">12</div><div class="roll-p" style="color:#7A2333;">Wild &middot; 2.8%</div></td><td><div class="mv-line"><span class="mv-name serif">Checked Sugar Push w/ Hip Catch</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Settle</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">Hammerlock / Cuddle Whip to Open</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Shape</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td><td><div class="mv-line"><span class="mv-name serif">Full 2-Beat Musical Freeze &amp; Break</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Snap</strong> &middot; <span style="color:#7A2333;font-weight:700;">Springing</span></div></td><td><div class="mv-line"><span class="mv-name serif">360° Walk-Around (opt. Role-Switch)</span></div><div class="mv-sub">8-ct &middot; Cue: <strong>Glide</strong> &middot; <span style="color:#8B4A2B;font-weight:700;">Swinging</span></div></td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <div>
+        <span class="swatch" style="background:#2F6E5B;"></span><strong>Core (6&ndash;8 &middot; 44.4%):</strong> Effortless groove &nbsp;&nbsp;
+        <span class="swatch" style="background:#B08A3E;"></span><strong>Tweaks (4&ndash;5, 9&ndash;10 &middot; 38.9%):</strong> Timing &amp; texture &nbsp;&nbsp;
+        <span class="swatch" style="background:#7A2333;"></span><strong>Wildcards (2&ndash;3, 11&ndash;12 &middot; 16.7%):</strong> Musical fireworks (check floorcraft!)
+      </div>
+      <div><strong>Fleur de Dance</strong> &middot; Slot &amp; Roll WCS Edition</div>
+    </footer>
+  </div>
+</body>
+</html>

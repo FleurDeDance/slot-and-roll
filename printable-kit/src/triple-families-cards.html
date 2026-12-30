@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Slot &amp; Roll — Triple Families Poker Cards (18 Cards, 3x3 Duplex)</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #FFFFFF;
+    color: #2A2024;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .serif { font-family: 'Baskerville', 'GFS Baskerville', Georgia, 'Times New Roman', serif; }
+  .gold-rule { width: 1.5in; height: 1.5pt; background: #B08A3E; margin: 6pt auto 0; }
+
+  body { width: 8.5in; background: #FFFFFF; }
+  .sheet {
+    width: 8.5in; height: 11in;
+    padding: 0.25in 0.5in;
+    display: grid;
+    grid-template-columns: repeat(3, 2.5in);
+    grid-template-rows: repeat(3, 3.5in);
+    page-break-after: always; break-after: page;
+  }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  .cell {
+    width: 2.5in; height: 3.5in;
+    border: 0.4pt dashed #C9B99B;
+    padding: 0.08in;
+  }
+  .card {
+    width: 100%; height: 100%; border-radius: 7pt; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .card-tf {
+    background: #FAF5EA; border: 1pt solid #CBB68A; padding: 8pt 9pt 6pt;
+  }
+  .tc-top { display: flex; justify-content: space-between; align-items: center; }
+  .tc-fam { font-size: 6.8pt; font-weight: 800; letter-spacing: 0.9pt; }
+  .tc-roll {
+    width: 20pt; height: 20pt; border-radius: 50%; border: 1pt solid;
+    background: #EFE4CE; font-size: 12.5pt; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tc-tagline { font-size: 6.8pt; font-style: italic; color: #5B4A50; margin-top: 1pt; }
+  .tc-badges { display: flex; gap: 4pt; align-items: center; margin-top: 5pt; }
+  .tc-cue-pill {
+    font-size: 6.5pt; font-weight: 700; padding: 1.8pt 6.5pt; border-radius: 99pt;
+    border: 0.5pt solid rgba(176,138,62,0.35);
+  }
+  .tc-basic {
+    font-size: 5.8pt; font-weight: 800; text-transform: uppercase;
+    background: #2A2024; color: #F5E1A8; padding: 1.8pt 5.5pt; border-radius: 99pt;
+  }
+  .tc-title {
+    font-size: 11.5pt; font-weight: 700; color: #2A2024; line-height: 1.18;
+    margin-top: 6pt; min-height: 28pt;
+  }
+  .tc-mech, .tc-app {
+    margin-top: 6pt; padding-top: 5pt; border-top: 0.6pt dashed #D6C39E;
+  }
+  .tc-lbl { font-size: 5.8pt; font-weight: 800; letter-spacing: 0.9pt; color: #8B4A2B; margin-bottom: 2pt; }
+  .tc-mech p { font-size: 6.9pt; line-height: 1.35; color: #2A2024; }
+  .tc-app p { font-size: 6.6pt; line-height: 1.32; color: #5B4A50; font-style: italic; }
+  .tc-foot {
+    margin-top: auto; padding-top: 4pt; border-top: 0.5pt solid #E5D7BC;
+    font-size: 5.6pt; text-align: center; color: #7B6970;
+  }
+  .card-back { background: #F1E7D3; border: 1.2pt solid #B08A3E; padding: 7pt; }
+  .bk-frame {
+    width: 100%; height: 100%; border: 1pt solid #B08A3E; border-radius: 4pt;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10pt; text-align: center;
+  }
+  .bk-studio { font-size: 6.4pt; letter-spacing: 1.8pt; font-weight: 700; color: #8B4A2B; }
+  .bk-ornament { font-size: 18pt; margin: 8pt 0; }
+  .bk-title { font-size: 15pt; font-weight: 700; color: #2A2024; }
+  .bk-pill {
+    margin-top: 10pt; color: #FFFDF8; font-size: 6.4pt; font-weight: 800;
+    letter-spacing: 0.9pt; padding: 3pt 9pt; border-radius: 99pt;
+  }
+  .bk-sub { font-size: 6.8pt; font-style: italic; color: #5B4A50; margin-top: 7pt; }
+</style>
+</head>
+<body>
+  <div class="sheet"><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #8B4A2B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#8B4A2B;">SWINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#8B4A2B;color:#8B4A2B;">1</span>
+          </div>
+          <div class="tc-tagline">Stays in, then moves out</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F8EDE6;color:#8B4A2B;">Cue: Settle</span>
+            <span class="tc-basic">Basic Action</span>
+          </div>
+          <div class="tc-title serif">5th Position Back Rock → Side Step</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Settle snugly into a 5th-position back rock in place (&amp;1 / 5&amp;), then step cleanly out to the side on the exit beat.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>The foundational Swinging feel—use in anchors or resets to gather energy before opening.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #8B4A2B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#8B4A2B;">SWINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#8B4A2B;color:#8B4A2B;">2</span>
+          </div>
+          <div class="tc-tagline">Stays in, then moves out</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F8EDE6;color:#8B4A2B;">Cue: Roll</span>
+            
+          </div>
+          <div class="tc-title serif">5th Position → Forward Step</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Stay compact in 5th position through the first two beats, then project smoothly forward down the slot on beat 3.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Great for transitioning smoothly out of an anchor or launching forward with poise.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #8B4A2B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#8B4A2B;">SWINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#8B4A2B;color:#8B4A2B;">3</span>
+          </div>
+          <div class="tc-tagline">Stays in, then moves out</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F8EDE6;color:#8B4A2B;">Cue: Breathe</span>
+            
+          </div>
+          <div class="tc-title serif">5th Position → Back Step</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Collect tightly in 5th position in place, then release smoothly backward away from your partner on the exit.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Creates lush, unhurried anchor stretch without rushing away on the first beat.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #8B4A2B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#8B4A2B;">SWINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#8B4A2B;color:#8B4A2B;">4</span>
+          </div>
+          <div class="tc-tagline">Stays in, then moves out</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F8EDE6;color:#8B4A2B;">Cue: Press</span>
+            
+          </div>
+          <div class="tc-title serif">Forward Check → Step Out</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Press softly into a contained forward check in place, then step smoothly out of the check to resolve.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Adds crisp musical punctuation before exiting a Sugar Push or Hesitation.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #8B4A2B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#8B4A2B;">SWINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#8B4A2B;color:#8B4A2B;">5</span>
+          </div>
+          <div class="tc-tagline">Stays in, then moves out</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F8EDE6;color:#8B4A2B;">Cue: Shape</span>
+            
+          </div>
+          <div class="tc-title serif">Sailor / Cross-Behind Out</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Cross snugly behind while staying centered in place, then step cleanly out to open the lane.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Classic WCS anchor styling—keep the cross tight under your hips before stepping out.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #8B4A2B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#8B4A2B;">SWINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#8B4A2B;color:#8B4A2B;">6</span>
+          </div>
+          <div class="tc-tagline">Stays in, then moves out</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F8EDE6;color:#8B4A2B;">Cue: Crisp</span>
+            
+          </div>
+          <div class="tc-title serif">Hitch &amp; Step-Out</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Gather energy with a tiny, grounded in-place knee hitch, then glide smoothly out on the third beat.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Playful rhythmic accent that stays compact until the final outward step.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #7A2333;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#7A2333;">SPRINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#7A2333;color:#7A2333;">1</span>
+          </div>
+          <div class="tc-tagline">Moves out, then comes back in</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F7E8EB;color:#7A2333;">Cue: Press</span>
+            <span class="tc-basic">Basic Action</span>
+          </div>
+          <div class="tc-title serif">Side Rock &amp; Recover</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Step cleanly out laterally to the side, absorb into the floor, and spring smoothly back in under your center.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>The foundational Springing action—feel the elastic rebound out and back in.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #7A2333;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#7A2333;">SPRINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#7A2333;color:#7A2333;">2</span>
+          </div>
+          <div class="tc-tagline">Moves out, then comes back in</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F7E8EB;color:#7A2333;">Cue: Snap</span>
+            
+          </div>
+          <div class="tc-title serif">Forward Check &amp; Rebound</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Step out into a grounded forward check (as in compression or a Stop-and-Go), then spring straight back in.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Ideal for Sugar Push compression, Checked Push, or Reverse Same Side Whip.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #7A2333;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#7A2333;">SPRINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#7A2333;color:#7A2333;">3</span>
+          </div>
+          <div class="tc-tagline">Moves out, then comes back in</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F7E8EB;color:#7A2333;">Cue: Crisp</span>
+            
+          </div>
+          <div class="tc-title serif">Tap-Step-Collect</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Reach a light toe-tap outward into the slot, step, and collect smoothly back under your hips.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Clean, low-risk way to play with anchor musicality without drifting off your base.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div></div><div class="sheet"><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#8B4A2B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#8B4A2B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#8B4A2B;">SWINGING TRIPLE</div>
+            <div class="bk-sub">Stays in, then moves out</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#8B4A2B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#8B4A2B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#8B4A2B;">SWINGING TRIPLE</div>
+            <div class="bk-sub">Stays in, then moves out</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#8B4A2B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#8B4A2B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#8B4A2B;">SWINGING TRIPLE</div>
+            <div class="bk-sub">Stays in, then moves out</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#8B4A2B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#8B4A2B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#8B4A2B;">SWINGING TRIPLE</div>
+            <div class="bk-sub">Stays in, then moves out</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#8B4A2B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#8B4A2B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#8B4A2B;">SWINGING TRIPLE</div>
+            <div class="bk-sub">Stays in, then moves out</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#8B4A2B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#8B4A2B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#8B4A2B;">SWINGING TRIPLE</div>
+            <div class="bk-sub">Stays in, then moves out</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#7A2333;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#7A2333;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#7A2333;">SPRINGING TRIPLE</div>
+            <div class="bk-sub">Moves out, then comes back in</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#7A2333;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#7A2333;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#7A2333;">SPRINGING TRIPLE</div>
+            <div class="bk-sub">Moves out, then comes back in</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#7A2333;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#7A2333;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#7A2333;">SPRINGING TRIPLE</div>
+            <div class="bk-sub">Moves out, then comes back in</div>
+          </div>
+        </div>
+        </div></div><div class="sheet"><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #7A2333;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#7A2333;">SPRINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#7A2333;color:#7A2333;">4</span>
+          </div>
+          <div class="tc-tagline">Moves out, then comes back in</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F7E8EB;color:#7A2333;">Cue: Settle</span>
+            
+          </div>
+          <div class="tc-title serif">Heel-Dig &amp; Pull-Back</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Extend the heel out into the floor with soft knees, then draw it crisply back in under your center.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Pairs beautifully with bluesy tracks and grounded anchor settles.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #7A2333;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#7A2333;">SPRINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#7A2333;color:#7A2333;">5</span>
+          </div>
+          <div class="tc-tagline">Moves out, then comes back in</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F7E8EB;color:#7A2333;">Cue: Crisp</span>
+            
+          </div>
+          <div class="tc-title serif">Kick-Ball-Change</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Flick a small, low kick outward into the space, then ball-change right back in under your frame.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Keep the kick low and your upper connection calm so it never tugs on your partner.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #7A2333;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#7A2333;">SPRINGING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#7A2333;color:#7A2333;">6</span>
+          </div>
+          <div class="tc-tagline">Moves out, then comes back in</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#F7E8EB;color:#7A2333;">Cue: Rotate</span>
+            
+          </div>
+          <div class="tc-title serif">Swirling Spring</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Rock back out of center and rotate around at the end: Lead lands in a crossed-foot position while Follow finishes facing a 180° turn down the slot.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Fleur de Dance signature variation—keep the rotation smooth and grounded into the final anchor.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #2F6E5B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#2F6E5B;">DRIVING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#2F6E5B;color:#2F6E5B;">1</span>
+          </div>
+          <div class="tc-tagline">Continues to move in a direction</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#E7F2EE;color:#2F6E5B;">Cue: Flight</span>
+            <span class="tc-basic">Basic Action</span>
+          </div>
+          <div class="tc-title serif">Progressive Passing Triple</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Dance a smooth, continuous step-together-step driving steadily in one direction straight down the slot.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>The foundational Driving triple—powers Left Side Passes, Underarm Passes, and Whip exits.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #2F6E5B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#2F6E5B;">DRIVING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#2F6E5B;color:#2F6E5B;">2</span>
+          </div>
+          <div class="tc-tagline">Continues to move in a direction</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#E7F2EE;color:#2F6E5B;">Cue: Glide</span>
+            
+          </div>
+          <div class="tc-title serif">Grapevine Crossing in Front</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Drive laterally in one continuous direction by stepping side, crossing cleanly in front, and continuing side.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Great for clearing the rail smoothly or styling a wide pass with lateral travel.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #2F6E5B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#2F6E5B;">DRIVING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#2F6E5B;color:#2F6E5B;">3</span>
+          </div>
+          <div class="tc-tagline">Continues to move in a direction</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#E7F2EE;color:#2F6E5B;">Cue: Glide</span>
+            
+          </div>
+          <div class="tc-title serif">Grapevine Crossing in Back</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Drive laterally in one continuous direction by stepping side, crossing smoothly behind, and continuing side.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Keeps hips open down the slot while traveling effortlessly across the lane.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #2F6E5B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#2F6E5B;">DRIVING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#2F6E5B;color:#2F6E5B;">4</span>
+          </div>
+          <div class="tc-tagline">Continues to move in a direction</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#E7F2EE;color:#2F6E5B;">Cue: Press</span>
+            
+          </div>
+          <div class="tc-title serif">Traveling Chassé</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Drive continuously sideways or diagonally (side-close-side) using steady floor pressure through all three steps.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Creates silky body flight across the slot—keep knees soft and frame level.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #2F6E5B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#2F6E5B;">DRIVING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#2F6E5B;color:#2F6E5B;">5</span>
+          </div>
+          <div class="tc-tagline">Continues to move in a direction</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#E7F2EE;color:#2F6E5B;">Cue: Roll</span>
+            
+          </div>
+          <div class="tc-title serif">Forward Lock Step</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Drive continuously forward down the slot: step forward, lock the back foot snugly behind, and drive forward again.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Adds crisp forward momentum to passes, whips, and extended walks.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-tf" style="border-top: 4.5pt solid #2F6E5B;">
+          <div class="tc-top">
+            <span class="tc-fam" style="color:#2F6E5B;">DRIVING TRIPLE</span>
+            <span class="tc-roll serif" style="border-color:#2F6E5B;color:#2F6E5B;">6</span>
+          </div>
+          <div class="tc-tagline">Continues to move in a direction</div>
+          <div class="tc-badges">
+            <span class="tc-cue-pill" style="background:#E7F2EE;color:#2F6E5B;">Cue: Roll</span>
+            
+          </div>
+          <div class="tc-title serif">Back Lock Step</div>
+          <div class="tc-mech">
+            <div class="tc-lbl">MECHANIC</div>
+            <p>Glide continuously backward down the slot: step back, lock the front foot snugly across, and continue gliding back.</p>
+          </div>
+          <div class="tc-app">
+            <div class="tc-lbl">IN YOUR SEQUENCE</div>
+            <p>Classic smooth Leader rail-clearing action or Follower traveling exit.</p>
+          </div>
+          <div class="tc-foot">Fleur de Dance &middot; Triple Families Bonus Deck</div>
+        </div>
+        </div></div><div class="sheet"><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#7A2333;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#7A2333;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#7A2333;">SPRINGING TRIPLE</div>
+            <div class="bk-sub">Moves out, then comes back in</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#7A2333;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#7A2333;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#7A2333;">SPRINGING TRIPLE</div>
+            <div class="bk-sub">Moves out, then comes back in</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#7A2333;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#7A2333;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#7A2333;">SPRINGING TRIPLE</div>
+            <div class="bk-sub">Moves out, then comes back in</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#2F6E5B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#2F6E5B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#2F6E5B;">DRIVING TRIPLE</div>
+            <div class="bk-sub">Continues to move in a direction</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#2F6E5B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#2F6E5B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#2F6E5B;">DRIVING TRIPLE</div>
+            <div class="bk-sub">Continues to move in a direction</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#2F6E5B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#2F6E5B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#2F6E5B;">DRIVING TRIPLE</div>
+            <div class="bk-sub">Continues to move in a direction</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#2F6E5B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#2F6E5B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#2F6E5B;">DRIVING TRIPLE</div>
+            <div class="bk-sub">Continues to move in a direction</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#2F6E5B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#2F6E5B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#2F6E5B;">DRIVING TRIPLE</div>
+            <div class="bk-sub">Continues to move in a direction</div>
+          </div>
+        </div>
+        </div><div class="cell">
+        <div class="card card-back">
+          <div class="bk-frame" style="border-color:#2F6E5B;">
+            <div class="bk-studio">FLEUR DE DANCE</div>
+            <div class="bk-ornament" style="color:#2F6E5B;">&#9672;</div>
+            <div class="bk-title serif">Triple Focus</div>
+            <div class="bk-pill" style="background:#2F6E5B;">DRIVING TRIPLE</div>
+            <div class="bk-sub">Continues to move in a direction</div>
+          </div>
+        </div>
+        </div></div>
+</body>
+</html>

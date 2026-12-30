@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slot &amp; Roll — West Coast Swing Dice Game | Fleur de Dance</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-block">
+          <div class="eyebrow">FLEUR DE DANCE &middot; WEST COAST SWING</div>
+          <h1>Slot &amp; Roll</h1>
+          <p class="subtitle">A Modular West Coast Swing Dice Game</p>
+          <div class="gold-rule" aria-hidden="true"></div>
+        </div>
+
+        <div class="header-controls">
+          <div class="segmented-control view-switcher" role="group" aria-label="Experience Level">
+            <button type="button" class="seg-btn active" id="viewSimpleBtn" data-view="simple">
+              Simple View <span class="seg-meta">Guided</span>
+            </button>
+            <button type="button" class="seg-btn" id="viewStudioBtn" data-view="studio">
+              Studio View <span class="seg-meta">Full</span>
+            </button>
+          </div>
+
+          <div class="segmented-control studio-only-ctrl" role="group" aria-label="Dice Mode">
+            <button type="button" class="seg-btn" id="modeStarterBtn" data-mode="starter1d6">
+              1d6 Starter <span class="seg-meta">1,296</span>
+            </button>
+            <button type="button" class="seg-btn active" id="modeMozartBtn" data-mode="mozart2d6">
+              2d6 Mozart <span class="seg-meta">14,641</span>
+            </button>
+          </div>
+
+          <label class="toggle-pill studio-only-ctrl" title="Roll sequences that sum cleanly to an 8-beat musical phrase (32 or 24 beats)">
+            <input type="checkbox" id="phraseLockToggle" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-label">32-Beat Phrase Lock</span>
+          </label>
+
+          <button type="button" class="btn btn-theme" id="darkModeBtn" title="Toggle warm dark lounge theme (Shortcut: D)">
+            <span class="btn-icon" id="darkModeIcon">&#x263E;</span> <span id="darkModeLabel">Dark Mode</span>
+          </button>
+
+          <button type="button" class="btn btn-projector studio-only-ctrl" id="projectorBtn" title="High-contrast dark view for studio TVs &amp; dim dance floors (Shortcut: P)">
+            <span class="btn-icon">&#x25A3;</span> Studio Projector Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Universal Mechanical Key Banner (Studio View) -->
+      <div class="mechanical-key-bar studio-only-ctrl">
+        <div class="key-item">
+          <span class="key-label">Entry / Exit Lock</span>
+          <span class="key-val">Open L-to-R at Anchor</span>
+        </div>
+        <div class="key-sep" aria-hidden="true">&bull;</div>
+        <div class="key-item">
+          <span class="key-label">Free Foot (Count 1)</span>
+          <span class="key-val">Lead Left / Follow Right</span>
+        </div>
+        <div class="key-sep" aria-hidden="true">&bull;</div>
+        <div class="key-item">
+          <span class="key-label">Safety</span>
+          <span class="key-val">100% Upright &middot; Feet-on-Floor</span>
+        </div>
+        <div class="key-sep" aria-hidden="true">&bull;</div>
+        <div class="key-item">
+          <span class="key-label">Loop</span>
+          <span class="key-val">Slot 4 &rarr; Slot 1 Seamless</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Projector Top Bar (only visible in Projector Mode) -->
+    <div class="projector-bar" id="projectorBar" aria-hidden="true">
+      <div class="projector-brand">
+        <span class="proj-eyebrow">FLEUR DE DANCE</span>
+        <span class="proj-title">Slot &amp; Roll</span>
+        <span class="proj-mode-badge" id="projModeBadge">2d6 Full Mozart</span>
+      </div>
+      <div class="projector-actions">
+        <button type="button" class="btn btn-gold" id="projRollBtn">&#x1F3B2; Roll Sequence <kbd>Space</kbd></button>
+        <button type="button" class="btn btn-outline-light" id="projTripleBtn">&#x2699; Triple Focus <kbd>F</kbd></button>
+        <button type="button" class="btn btn-outline-light" id="projTwistBtn">&#x2726; Draw Twist <kbd>T</kbd></button>
+        <a class="btn btn-outline-light" href="https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es" target="_blank" rel="noopener noreferrer">&#x266B; FDD 92 BPM Mix</a>
+        <button type="button" class="btn btn-outline-light" id="projExitBtn">Exit Projector <kbd>Esc</kbd></button>
+      </div>
+    </div>
+
+    <!-- SIMPLE GUIDED VIEW (Calm, One-Move-at-a-Time for Newer Dancers) -->
+    <main class="simple-main" id="simpleMain" aria-label="Guided Simple View">
+      <div class="simple-intro-bar">
+        <div class="simple-welcome">
+          <strong>New to West Coast Swing?</strong> Start here&mdash;we&rsquo;ll walk through <strong>one move at a time</strong>. Every move starts and ends holding left-to-right hands so they connect smoothly.
+        </div>
+        <button type="button" class="btn btn-primary" id="simpleRollBtn">
+          <span class="btn-icon">&#x1F3B2;</span> Roll a New Dance
+        </button>
+      </div>
+
+      <!-- 4-Step Guided Progress Bar + Dance All 4 -->
+      <nav class="simple-stepper" id="simpleStepper" aria-label="4-Move Dance Steps">
+        <!-- Populated dynamically by app.js -->
+      </nav>
+
+      <!-- Single Spotlight Card (One Step at a Time OR Clean 4-Move Recap) -->
+      <section class="simple-stage" id="simpleStage" aria-live="polite">
+        <!-- Populated dynamically by app.js -->
+      </section>
+
+      <!-- Quiet Optional Extras Footer -->
+      <div class="simple-extras-bar">
+        <div class="simple-extras-left">
+          <button type="button" class="btn btn-sm btn-secondary" id="simpleMusicBtn">
+            &#x266B; Play FDD 92 BPM Mix (Vol. 1)
+          </button>
+          <button type="button" class="btn btn-sm btn-secondary" id="simpleTripleBtn">
+            &#x25C8; Work on a Triple Family
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" id="simpleTwistBtn">
+            &#x2726; Add an Optional Twist
+          </button>
+        </div>
+        <button type="button" class="simple-upgrade-link" id="simpleToStudioBtn">
+          Ready for 2d6, 32-Beat Tips &amp; Full Tables? Open Studio View &rarr;
+        </button>
+      </div>
+
+      <!-- Embedded FDD Music Player Card in Simple View (toggled by button above) -->
+      <section class="simple-music-card hidden" id="simpleMusicCard" aria-label="Fleur de Dance 92 BPM YouTube Mix">
+        <div class="simple-tf-top">
+          <div>
+            <span class="simple-tf-kicker">FLEUR DE DANCE MUSIC &middot; 92 BPM</span>
+            <h3 class="simple-music-title">DJ Mixes &mdash; Volume 1</h3>
+          </div>
+          <div class="simple-music-actions">
+            <a class="btn btn-sm btn-ghost music-link-btn"
+               href="https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es"
+               target="_blank" rel="noopener noreferrer">Open on YouTube &#x2197;</a>
+            <button type="button" class="btn btn-sm btn-ghost" id="simpleCloseMusicBtn" title="Hide music player">&times;</button>
+          </div>
+        </div>
+        <div class="yt-embed-wrap" id="simpleYtWrap">
+          <iframe
+            id="simpleYtIframe"
+            title="Fleur de Dance Music — 92 BPM DJ Mixes Volume 1"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <a class="yt-fallback-card hidden" id="simpleYtFallback"
+           href="https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es"
+           target="_blank" rel="noopener noreferrer">
+          <img src="https://img.youtube.com/vi/VbMob1-aJgs/hqdefault.jpg" alt="Fleur de Dance 92 BPM DJ Mixes Volume 1" />
+          <div class="yt-fallback-overlay">
+            <span class="yt-play-circle">&#x25B6;</span>
+            <span class="yt-fallback-title">Play FDD 92 BPM Mix (Vol. 1) on YouTube</span>
+            <span class="yt-fallback-hint">Tip: Double-click <strong>Launch Slot &amp; Roll.command</strong> to play right inside this page!</span>
+          </div>
+        </a>
+      </section>
+
+      <!-- Optional Simple Triple Family Practice Card (hidden until clicked) -->
+      <section class="simple-triple-card hidden" id="simpleTripleCard" aria-live="polite">
+        <div class="simple-tf-top">
+          <div>
+            <span class="simple-tf-kicker">OPTIONAL TRIPLE PRACTICE &middot; CHOOSE A FAMILY</span>
+            <p class="simple-tf-sub">Pick one triple action to practice inside your 4-move dance:</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" id="simpleClearTripleBtn" title="Hide triple practice">&times;</button>
+        </div>
+
+        <div class="simple-tf-choices" role="group" aria-label="Choose a Triple Family">
+          <button type="button" class="simple-tf-choice" data-simple-tf="swinging" style="--tf-c:#8B4A2B;">
+            <strong>Swinging</strong>
+            <span>Stays in, then moves out</span>
+          </button>
+          <button type="button" class="simple-tf-choice" data-simple-tf="springing" style="--tf-c:#7A2333;">
+            <strong>Springing</strong>
+            <span>Moves out, then comes back in</span>
+          </button>
+          <button type="button" class="simple-tf-choice" data-simple-tf="driving" style="--tf-c:#2F6E5B;">
+            <strong>Driving</strong>
+            <span>Continues in a direction</span>
+          </button>
+        </div>
+
+        <div class="simple-tf-result hidden" id="simpleTfResult">
+          <div class="simple-tf-die" id="simpleTfDie"></div>
+          <div class="simple-tf-info">
+            <div class="simple-tf-meta">
+              <span class="triple-fam-pill" id="simpleTfPill">Swinging Triple</span>
+              <span class="triple-basic-pill hidden" id="simpleTfBasic">Basic Action</span>
+            </div>
+            <h3 class="simple-tf-name" id="simpleTfName"></h3>
+            <p class="simple-tf-cue" id="simpleTfCue"></p>
+            <p class="simple-tf-tip" id="simpleTfTip"></p>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="simpleNextTripleBtn">
+            &#x1F3B2; Try Another Variation
+          </button>
+        </div>
+      </section>
+
+      <!-- Optional Simple Twist Callout (only visible if student clicks Add an Optional Twist) -->
+      <div class="simple-twist-card hidden" id="simpleTwistCard">
+        <div>
+          <span class="simple-tw-kicker" id="simpleTwCategory">Optional Twist</span>
+          <h3 class="simple-tw-title" id="simpleTwTitle"></h3>
+          <p class="simple-tw-prompt" id="simpleTwPrompt"></p>
+        </div>
+        <div class="simple-tw-btns">
+          <button type="button" class="btn btn-sm btn-secondary" id="simpleNextTwistBtn">Try Another</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="simpleClearTwistBtn" title="Hide twist">&times;</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- STUDIO FULL VIEW (Complete Teaching, Phrasing & Game Night Toolkit) -->
+    <main class="main-content" id="studioMain">
+      <section class="action-strip" aria-label="Sequence Controls">
+        <div class="primary-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="rollAllBtn">
+            <span class="btn-icon">&#x1F3B2;</span> Roll 4-Slot Sequence
+          </button>
+          <button type="button" class="btn btn-secondary" id="rollTripleBtn">
+            <span class="btn-icon">&#x25C8;</span> Roll Triple Focus
+          </button>
+          <button type="button" class="btn btn-secondary" id="drawTwistBtn">
+            <span class="btn-icon">&#x2726;</span> Draw Twist Card
+          </button>
+          <button type="button" class="btn btn-ghost" id="saveComboBtn">
+            <span class="btn-icon">&#x2606;</span> Save Combo
+          </button>
+          <button type="button" class="btn btn-ghost" id="unlockAllBtn" disabled>
+            <span class="btn-icon">&#x1F513;</span> Unlock All
+          </button>
+        </div>
+
+        <div class="phrasing-readout" id="phrasingReadout">
+          <div class="phrasing-top-row">
+            <div class="beat-equation" id="beatEquation">6 + 8 + 6 + 6 = <strong>26 beats</strong></div>
+            <button type="button" class="ext-toggle-btn" id="toggleExtBtn" aria-expanded="true" title="Show or hide 32-beat extension ideas">
+              32-Beat Tips <span id="extArrow">&#x25BE;</span>
+            </button>
+          </div>
+          <div class="phrase-hint" id="phraseHint">Add a +6 beat (or +2 ext.) to land on Beat 1</div>
+        </div>
+      </section>
+
+      <!-- 32-Beat Phrase Extension Suggestions Strip -->
+      <section class="phrase-ext-panel" id="phraseExtPanel" aria-label="32-Beat Phrase Extension Suggestions">
+        <div class="phrase-ext-head">
+          <span class="phrase-ext-kicker" id="phraseExtKicker">FINISH THE 32-BEAT PHRASE (+6 BEATS NEEDED)</span>
+          <span class="phrase-ext-sub" id="phraseExtSub">Pick any musical WCS extension below to land squarely on Beat 1 of the next major phrase:</span>
+        </div>
+        <div class="phrase-ext-grid" id="phraseExtGrid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- Active Triple Focus Banner (shown when rolled/selected) -->
+      <section class="triple-banner hidden" id="tripleBanner" aria-live="polite">
+        <div class="triple-banner-inner" id="tripleBannerInner">
+          <div class="triple-die-col" id="tripleDieBox"></div>
+          <div class="triple-body">
+            <div class="triple-top-meta">
+              <span class="triple-fam-pill" id="tripleFamName">Swinging Triple</span>
+              <span class="triple-fam-def" id="tripleFamTagline">Stays in, then moves out</span>
+              <span class="triple-basic-pill hidden" id="tripleBasicBadge">Basic Action</span>
+            </div>
+            <h2 class="triple-title" id="tripleVarTitle">5th Position Back Rock &rarr; Side Step</h2>
+            <p class="triple-mechanic" id="tripleVarCue"></p>
+            <p class="triple-tip" id="tripleVarTip"></p>
+          </div>
+          <div class="triple-controls">
+            <div class="triple-filter-row" role="group" aria-label="Filter Triple Family">
+              <button type="button" class="tf-filter-btn active" data-tf-filter="all">All 3</button>
+              <button type="button" class="tf-filter-btn" data-tf-filter="swinging">Swinging</button>
+              <button type="button" class="tf-filter-btn" data-tf-filter="springing">Springing</button>
+              <button type="button" class="tf-filter-btn" data-tf-filter="driving">Driving</button>
+            </div>
+            <div class="triple-btn-row">
+              <button type="button" class="btn btn-sm btn-primary" id="rerollTripleBtn">Re-Roll Triple</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="clearTripleBtn" title="Hide Triple Focus">&times;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Twist Card Banner (shown when drawn) -->
+      <section class="twist-banner hidden" id="twistBanner" aria-live="polite">
+        <div class="twist-banner-inner">
+          <div class="twist-meta">
+            <span class="twist-badge" id="twistCategory">Connection &amp; Feel</span>
+            <span class="twist-cue-word" id="twistCueWord">Cue: Breathe</span>
+          </div>
+          <div class="twist-body">
+            <h2 class="twist-title" id="twistTitle">Softest Frame Possible</h2>
+            <p class="twist-prompt" id="twistPrompt">Dance the entire 4-slot sequence at 30% tone.</p>
+          </div>
+          <div class="twist-actions">
+            <div class="twist-filter-row" role="group" aria-label="Filter Twist Category">
+              <button type="button" class="tw-filter-btn active" data-tw-filter="all">All 4</button>
+              <button type="button" class="tw-filter-btn" data-tw-filter="Connection &amp; Feel">Connection</button>
+              <button type="button" class="tw-filter-btn" data-tw-filter="Musicality &amp; Phrasing">Musicality</button>
+              <button type="button" class="tw-filter-btn" data-tw-filter="Playful &amp; Social">Playful</button>
+              <button type="button" class="tw-filter-btn" data-tw-filter="Artistic Expression">Artistic</button>
+            </div>
+            <div class="twist-btn-row">
+              <button type="button" class="btn btn-sm btn-secondary" id="nextTwistBtn">Another Twist</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="clearTwistBtn" title="Hide Twist Card">&times;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Slot Sequence Board -->
+      <section class="sequence-grid" id="sequenceGrid" aria-label="4-Slot West Coast Swing Sequence">
+        <!-- Populated dynamically by app.js -->
+      </section>
+
+      <!-- Cue Visibility Toggle (Desktop/Practice helper) -->
+      <div class="board-footer-bar">
+        <label class="inline-check">
+          <input type="checkbox" id="showCuesToggle" checked />
+          <span>Show Lead &amp; Follow Coaching Cues</span>
+        </label>
+        <span class="shortcut-hint">Shortcuts: <kbd>Space</kbd> Roll &middot; <kbd>F</kbd> Triple Focus &middot; <kbd>T</kbd> Twist Card &middot; <kbd>D</kbd> Dark Mode &middot; <kbd>P</kbd> Projector</span>
+      </div>
+
+      <!-- Lower Workspace Tabs -->
+      <section class="workspace-tabs-section" aria-label="Tools and Reference">
+        <div class="tab-nav" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="lookup">
+            Master Lookup Table
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="triples">
+            Triple Families (Swinging &middot; Springing &middot; Driving)
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="studio-tools">
+            FDD Music (92 BPM) &amp; Game Night Timer
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="saved-editor">
+            Saved Combos &amp; Deck Editor
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="guide">
+            How to Play &amp; Formats
+          </button>
+        </div>
+
+        <!-- TAB 1: Lookup Table & Bell Curve -->
+        <div class="tab-panel active" id="tab-lookup" role="tabpanel">
+          <div class="panel-intro-row">
+            <div>
+              <h2 class="panel-heading" id="lookupHeading">2d6 Full Mozart Bell-Curve Table</h2>
+              <p class="panel-sub">Click any pattern below to load it directly into that slot (great for private lessons &amp; targeted drills).</p>
+            </div>
+            <div class="tier-legend" id="tierLegend">
+              <span class="legend-chip tier-core">Core (6&ndash;8 &middot; 44.4%)</span>
+              <span class="legend-chip tier-tweak">Tweaks (4&ndash;5, 9&ndash;10 &middot; 38.9%)</span>
+              <span class="legend-chip tier-wildcard">Wildcards (2&ndash;3, 11&ndash;12 &middot; 16.7%)</span>
+            </div>
+          </div>
+
+          <!-- Interactive 2d6 Bell Curve Bar Chart -->
+          <div class="bell-curve-box" id="bellCurveBox">
+            <div class="bell-curve-header">
+              <span>2d6 Probability Curve &mdash; Rolling a 7 is 6&times; likelier than a 2 or 12</span>
+              <span class="bell-curve-note">Mostly groove &amp; connection, with occasional fireworks</span>
+            </div>
+            <div class="bell-bars" id="bellBars"></div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="lookup-table" id="lookupTable">
+              <!-- Populated dynamically -->
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 1B: Triple Families -->
+        <div class="tab-panel" id="tab-triples" role="tabpanel">
+          <div class="panel-intro-row">
+            <div>
+              <h2 class="panel-heading">The Three Triple Families</h2>
+              <p class="panel-sub">Click any variation below to pin it as your active <strong>Triple Focus</strong> for the current sequence (works in Projector Mode too!).</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="triplesTabRollBtn">&#x25C8; Roll Random Triple Variation</button>
+          </div>
+          <div class="triples-grid" id="triplesGrid">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+
+        <!-- TAB 2: FDD Music (92 BPM) & Game Night Timer -->
+        <div class="tab-panel" id="tab-studio-tools" role="tabpanel">
+          <div class="tools-two-col">
+            <!-- FDD Music 92 BPM YouTube DJ Mix Vol. 1 -->
+            <div class="tool-card music-card">
+              <div class="tool-card-header">
+                <h3>FDD Music &mdash; DJ Mixes Vol. 1</h3>
+                <span class="bpm-badge">92 BPM &middot; WCS</span>
+              </div>
+              <p class="tool-desc">Dance your rolled 4-slot sequences to real music from the <strong>Fleur de Dance Music</strong> YouTube channel&mdash;92 BPM is the ideal groove for grounded triples, clean anchors, and partner listening.</p>
+
+              <!-- Embedded YouTube Player (works via Launch Slot & Roll.command or hosted web) -->
+              <div class="yt-embed-wrap" id="ytEmbedWrap">
+                <iframe
+                  id="ytIframe"
+                  title="Fleur de Dance Music — 92 BPM DJ Mixes Volume 1"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen>
+                </iframe>
+              </div>
+
+              <!-- Clickable Thumbnail Fallback (shown cleanly when opened via file://) -->
+              <a class="yt-fallback-card hidden" id="studioYtFallback"
+                 href="https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es"
+                 target="_blank" rel="noopener noreferrer">
+                <img src="https://img.youtube.com/vi/VbMob1-aJgs/hqdefault.jpg" alt="Fleur de Dance 92 BPM DJ Mixes Volume 1" />
+                <div class="yt-fallback-overlay">
+                  <span class="yt-play-circle">&#x25B6;</span>
+                  <span class="yt-fallback-title">Play FDD 92 BPM Mix (Vol. 1) on YouTube</span>
+                  <span class="yt-fallback-hint">To embed directly in this box, open via <strong>Launch Slot &amp; Roll.command</strong></span>
+                </div>
+              </a>
+
+              <div class="tool-actions">
+                <a class="btn btn-secondary btn-sm music-link-btn"
+                   href="https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es"
+                   target="_blank" rel="noopener noreferrer">
+                  &#x25B6; Open on YouTube &#x2197;
+                </a>
+                <button type="button" class="btn btn-ghost btn-sm" id="copyMixLinkBtn">
+                  Copy Playlist Link
+                </button>
+              </div>
+            </div>
+
+            <!-- Game Night Round Timer & Stamp Counter -->
+            <div class="tool-card">
+              <div class="tool-card-header">
+                <h3>Game Night Round Timer</h3>
+                <span class="round-counter-pill">Rounds: <strong id="roundsDone">0</strong></span>
+              </div>
+              <p class="tool-desc">Run timed practice jams, partner rotations, or Dice Duel rounds during studio game nights.</p>
+
+              <div class="timer-display" id="timerDisplay">02:00</div>
+
+              <div class="preset-row">
+                <button type="button" class="preset-btn timer-preset" data-sec="90">1:30 Sprint</button>
+                <button type="button" class="preset-btn timer-preset active" data-sec="120">2:00 Round</button>
+                <button type="button" class="preset-btn timer-preset" data-sec="180">3:00 Song</button>
+                <button type="button" class="preset-btn timer-preset" data-sec="300">5:00 Jam</button>
+              </div>
+
+              <div class="tool-actions">
+                <button type="button" class="btn btn-primary" id="timerStartBtn">&#x25B6; Start Timer</button>
+                <button type="button" class="btn btn-ghost" id="timerResetBtn">Reset</button>
+                <button type="button" class="btn btn-secondary" id="addRoundBtn">+1 Round Complete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Saved Combos & Custom Deck Editor -->
+        <div class="tab-panel" id="tab-saved-editor" role="tabpanel">
+          <div class="tools-two-col">
+            <!-- Saved Combos -->
+            <div class="tool-card">
+              <div class="tool-card-header">
+                <h3>Saved Practice Combos</h3>
+                <button type="button" class="btn btn-sm btn-ghost" id="clearSavedBtn">Clear All</button>
+              </div>
+              <p class="tool-desc">Click any saved roll to load it right back onto the 4-slot board.</p>
+              <div class="saved-list" id="savedCombosList">
+                <div class="empty-state">No saved combos yet. Roll a sequence you love and click <strong>Save Combo</strong>!</div>
+              </div>
+            </div>
+
+            <!-- Custom Deck Editor -->
+            <div class="tool-card">
+              <div class="tool-card-header">
+                <h3>Studio Deck Customizer</h3>
+                <span class="custom-status" id="customDeckStatus">Studio Default</span>
+              </div>
+              <p class="tool-desc">Customize any pattern name, cue word, or coaching note for your studio—saved automatically in this browser.</p>
+
+              <div class="editor-picker-row">
+                <select id="editModeSelect" aria-label="Select Deck Mode">
+                  <option value="mozart2d6">2d6 Full Mozart</option>
+                  <option value="starter1d6">1d6 Starter</option>
+                </select>
+                <select id="editSlotSelect" aria-label="Select Slot">
+                  <option value="setup">1. Setup</option>
+                  <option value="redirect">2. Redirect</option>
+                  <option value="accent">3. Accent</option>
+                  <option value="reset">4. Reset</option>
+                </select>
+                <select id="editRollSelect" aria-label="Select Roll Number"></select>
+              </div>
+
+              <form class="editor-form" id="moveEditorForm">
+                <label>
+                  Pattern Name
+                  <input type="text" id="editMoveName" required />
+                </label>
+                <div class="editor-two-up">
+                  <label>
+                    Beat Count
+                    <select id="editMoveBeats">
+                      <option value="6">6 counts</option>
+                      <option value="8">8 counts</option>
+                      <option value="10">10 counts</option>
+                    </select>
+                  </label>
+                  <label>
+                    Cue Word
+                    <input type="text" id="editCueWord" required />
+                  </label>
+                </div>
+                <label>
+                  Primary Triple Family
+                  <select id="editTripleFamily">
+                    <option value="swinging">Swinging (stays in, then moves out)</option>
+                    <option value="springing">Springing (moves out, then comes back in)</option>
+                    <option value="driving">Driving (continues in a direction)</option>
+                  </select>
+                </label>
+                <label>
+                  Lead Cue
+                  <textarea id="editLeadCue" rows="2"></textarea>
+                </label>
+                <label>
+                  Follow Cue
+                  <textarea id="editFollowCue" rows="2"></textarea>
+                </label>
+
+                <div class="tool-actions">
+                  <button type="submit" class="btn btn-primary btn-sm">Save Move Edit</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="exportDeckBtn">Export JSON</button>
+                  <label class="btn btn-ghost btn-sm file-btn">
+                    Import JSON
+                    <input type="file" id="importDeckInput" accept=".json" hidden />
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-sm" id="resetDeckBtn">Reset Defaults</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: How to Play & Formats -->
+        <div class="tab-panel" id="tab-guide" role="tabpanel">
+          <div class="guide-grid">
+            <article class="guide-card">
+              <div class="guide-tag">Private Lessons &amp; Home Practice</div>
+              <h3>Break Muscle-Memory Autopilot</h3>
+              <ol>
+                <li>Roll all 4 slots and dance the phrase twice to a slow-to-mid WCS track (90&ndash;105 BPM).</li>
+                <li><strong>Lock Slots 1, 2 &amp; 4</strong>, then re-roll only <strong>Slot 3 (Accent)</strong> three times in a row.</li>
+                <li>Notice how the locked Open L-to-R Anchor lets every new accent snap cleanly into the same skeleton.</li>
+                <li>Focus on the <strong>Cue Word</strong> on each card rather than memorizing steps.</li>
+              </ol>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-tag">Group Class &amp; Practice Jam</div>
+              <h3>Modular Phrasing Workshop</h3>
+              <ol>
+                <li>Click <strong>Studio Projector Mode</strong> so the entire floor can read the 4 slots at a glance.</li>
+                <li>Start in <strong>1d6 Starter</strong> for a 10-minute warm-up; step up to <strong>2d6 Full Mozart</strong> for intermediate drills.</li>
+                <li>Use the <strong>2:00 Round Timer</strong>: couples dance the rolled combo until the chime, rotate partners, then press <kbd>Space</kbd> for a fresh roll.</li>
+                <li>Toggle <strong>32-Beat Phrase Lock</strong> to practice hitting musical phrase changes cleanly.</li>
+              </ol>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-tag">Studio Game Night</div>
+              <h3>Three Ready-to-Run Party Games</h3>
+              <ul>
+                <li><strong>Roll &amp; Flow:</strong> Roll 4 slots + draw 1 Twist Card. Every couple that dances the phrase cleanly earns a stamp on their Roll Sheet.</li>
+                <li><strong>The Dice Duel:</strong> Two couples roll the same sequence side-by-side—crowd cheers for smoothest connection &amp; musicality!</li>
+                <li><strong>Mozart Marathon:</strong> Chain 3 fresh rolls back-to-back without stopping (Slot 4 loops seamlessly into Slot 1!).</li>
+              </ul>
+              <p class="safety-callout"><strong>Floorcraft Check:</strong> Wildcards (2, 3, 11, 12) stay 100% upright &amp; feet-on-floor—always scale your slot size to match the crowd around you.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Fleur de Dance &middot; <strong>Slot &amp; Roll</strong> West Coast Swing Dice Game</span>
+      <span>Works 100% offline &middot; Single-source WCS modular deck</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="moves-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Slot &amp; Roll — 1d6 Starter Table</title>
+<style>
+  @page { size: 11in 8.5in; margin: 0; }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #FFFFFF;
+    color: #2A2024;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .serif { font-family: 'Baskerville', 'GFS Baskerville', Georgia, 'Times New Roman', serif; }
+  .gold-rule { width: 1.5in; height: 1.5pt; background: #B08A3E; margin: 6pt auto 0; }
+
+  body { width: 11in; height: 8.5in; background: #F1E7D3; padding: 0.28in; }
+  .sheet {
+    width: 100%; height: 100%;
+    background: #FAF5EA;
+    border: 1.5pt solid #B08A3E;
+    padding: 0.24in 0.34in 0.2in;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  header { text-align: center; }
+  .eyebrow { font-size: 7.5pt; letter-spacing: 2.5pt; text-transform: uppercase; color: #8B4A2B; font-weight: 700; }
+  h1 { font-size: 22pt; font-weight: 600; color: #2A2024; margin-top: 2pt; line-height: 1.1; }
+  .sub { font-size: 9.5pt; font-style: italic; color: #5B4A50; margin-top: 2pt; }
+  .key-strip {
+    margin-top: 8pt;
+    background: #F1E7D3;
+    border: 0.75pt solid #D2BE95;
+    border-radius: 4pt;
+    padding: 5pt 12pt;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8pt;
+  }
+  .key-strip strong { color: #8B4A2B; text-transform: uppercase; font-size: 7pt; letter-spacing: 0.6pt; margin-right: 4pt; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10pt; flex: 1; }
+  th {
+    background: #EFE4CE;
+    padding: 6pt 8pt;
+    text-align: left;
+    border-bottom: 1.5pt solid #B08A3E;
+    width: 23.2%;
+  }
+  th.roll-th { width: 7.2%; text-align: center; border-top: 3pt solid #B08A3E; }
+  .slot-h-num { font-family: 'Baskerville', Georgia, serif; font-size: 10.5pt; font-weight: 700; color: #2A2024; }
+  .slot-h-job { font-size: 7pt; color: #5B4A50; font-weight: 500; }
+  td {
+    padding: 7pt 8pt;
+    border-bottom: 0.75pt solid #DDD0B5;
+    border-right: 0.5pt solid #E7DCC6;
+    vertical-align: middle;
+  }
+  td:last-child { border-right: none; }
+  td.roll-td {
+    text-align: center;
+    font-family: 'Baskerville', Georgia, serif;
+    font-size: 15pt;
+    font-weight: 700;
+    background: #F5ECDC;
+    color: #2A2024;
+  }
+  .mv-name { font-size: 10.5pt; font-weight: 600; color: #2A2024; line-height: 1.22; }
+  .mv-meta { margin-top: 3.5pt; display: flex; gap: 5pt; align-items: center; }
+  .pill-ct {
+    font-size: 6.8pt; font-weight: 700; background: #EAE0CA; color: #2A2024;
+    padding: 1.5pt 5pt; border-radius: 99pt;
+  }
+  .pill-cue {
+    font-size: 6.8pt; font-weight: 700; padding: 1.5pt 6pt; border-radius: 99pt;
+  }
+  .pill-tf {
+    font-size: 6.3pt; font-weight: 700; padding: 1.5pt 5.5pt; border-radius: 99pt;
+    border: 0.5pt solid currentColor;
+  }
+  footer {
+    margin-top: 8pt;
+    padding-top: 6pt;
+    border-top: 0.75pt solid #D9C7A3;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 7.5pt; color: #5B4A50;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div>
+      <header>
+        <div class="eyebrow">Fleur de Dance &middot; West Coast Swing &middot; 1d6 Starter Edition</div>
+        <h1 class="serif">Slot &amp; Roll &mdash; Quick-Play Tabletop Mat</h1>
+        <div class="sub">Roll 1 six-sided die four times (Slots 1 &rarr; 4) for 1,296 seamless West Coast Swing sequences</div>
+      </header>
+      <div class="key-strip">
+        <div><strong>Entry/Exit Lock:</strong> Open L-to-R at Anchor</div>
+        <div><strong>Free Foot (Ct 1):</strong> Lead Left / Follow Right</div>
+        <div><strong>Safety:</strong> 100% Upright, Feet-on-Floor</div>
+        <div><strong>Looping:</strong> Slot 4 flows straight back to Slot 1</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="roll-th"><div class="slot-h-num">1d6</div><div class="slot-h-job">Roll</div></th>
+          <th style="border-top: 3pt solid #8B4A2B;"><div class="slot-h-num">1. Setup</div><div class="slot-h-job">Establish Slot &amp; Connection</div></th><th style="border-top: 3pt solid #48607A;"><div class="slot-h-num">2. Redirect</div><div class="slot-h-job">Turns, Whips &amp; Rotational Flow</div></th><th style="border-top: 3pt solid #7A2333;"><div class="slot-h-num">3. Accent</div><div class="slot-h-job">Musicality, Pause &amp; Texture</div></th><th style="border-top: 3pt solid #2F6E5B;"><div class="slot-h-num">4. Reset</div><div class="slot-h-job">Resolve, Breathe &amp; Re-Center</div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="roll-td" style="border-left:4pt solid #2F6E5B;">1</td><td><div class="mv-name serif">Left Side Pass</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F7ECE6;color:#8B4A2B;">Cue: Roll</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td><td><div class="mv-name serif">Basic Whip</div><div class="mv-meta"><span class="pill-ct">8-ct</span><span class="pill-cue" style="background:#E9EEF4;color:#48607A;">Cue: Rotate</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td><td><div class="mv-name serif">Sugar Push w/ Anchor Tap/Slide</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F6E7EA;color:#7A2333;">Cue: Crisp</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td><td><div class="mv-name serif">Clean Left Side Pass</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E6F1ED;color:#2F6E5B;">Cue: Roll</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td></tr><tr><td class="roll-td" style="border-left:4pt solid #2F6E5B;">2</td><td><div class="mv-name serif">Basic Sugar Push</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F7ECE6;color:#8B4A2B;">Cue: Press</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Underarm Outside Turn</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E9EEF4;color:#48607A;">Cue: Spot</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td><td><div class="mv-name serif">Hesitation / Pause on 3–4</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F6E7EA;color:#7A2333;">Cue: Breathe</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Neutral Sugar Push (Breath &amp; Re-Center)</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E6F1ED;color:#2F6E5B;">Cue: Breathe</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td></tr><tr><td class="roll-td" style="border-left:4pt solid #2F6E5B;">3</td><td><div class="mv-name serif">Underarm Pass (Right Side)</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F7ECE6;color:#8B4A2B;">Cue: Flight</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td><td><div class="mv-name serif">Left Side Pass w/ Inside Turn</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E9EEF4;color:#48607A;">Cue: Rotate</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td><td><div class="mv-name serif">Slow-Slow Walk Extension</div><div class="mv-meta"><span class="pill-ct">8-ct</span><span class="pill-cue" style="background:#F6E7EA;color:#7A2333;">Cue: Roll</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td><td><div class="mv-name serif">Easy Underarm Walk-Through</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E6F1ED;color:#2F6E5B;">Cue: Flight</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td></tr><tr><td class="roll-td" style="border-left:4pt solid #2F6E5B;">4</td><td><div class="mv-name serif">Sugar Tuck</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F7ECE6;color:#8B4A2B;">Cue: Snap</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Inside Roll / Sugar Roll</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E9EEF4;color:#48607A;">Cue: Roll</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td><td><div class="mv-name serif">Soft Knee Settle on Anchor</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F6E7EA;color:#7A2333;">Cue: Settle</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td><td><div class="mv-name serif">Two-Hand Gather &amp; Release</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#E6F1ED;color:#2F6E5B;">Cue: Breathe</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td></tr><tr><td class="roll-td" style="border-left:4pt solid #B08A3E;">5</td><td><div class="mv-name serif">Passing Tuck</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F7ECE6;color:#8B4A2B;">Cue: Crisp</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Basic Basket Whip</div><div class="mv-meta"><span class="pill-ct">8-ct</span><span class="pill-cue" style="background:#E9EEF4;color:#48607A;">Cue: Press</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Kick-Ball-Change Triple</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F6E7EA;color:#7A2333;">Cue: Crisp</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Closed-Position Sway to Open</div><div class="mv-meta"><span class="pill-ct">8-ct</span><span class="pill-cue" style="background:#E6F1ED;color:#2F6E5B;">Cue: Shape</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td></tr><tr><td class="roll-td" style="border-left:4pt solid #B08A3E;">6</td><td><div class="mv-name serif">Two-Hand Sugar Push (to L-R Release)</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F7ECE6;color:#8B4A2B;">Cue: Press</span><span class="pill-tf" style="background:#FAEBEE;color:#7A2333;">&#9672; Springing</span></div></td><td><div class="mv-name serif">Whip w/ Outside Turn</div><div class="mv-meta"><span class="pill-ct">8-ct</span><span class="pill-cue" style="background:#E9EEF4;color:#48607A;">Cue: Shape</span><span class="pill-tf" style="background:#EAF4F0;color:#2F6E5B;">&#9672; Driving</span></div></td><td><div class="mv-name serif">Body Roll in Compression</div><div class="mv-meta"><span class="pill-ct">6-ct</span><span class="pill-cue" style="background:#F6E7EA;color:#7A2333;">Cue: Shape</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td><td><div class="mv-name serif">Extended Grounded Anchor</div><div class="mv-meta"><span class="pill-ct">8-ct</span><span class="pill-cue" style="background:#E6F1ED;color:#2F6E5B;">Cue: Settle</span><span class="pill-tf" style="background:#FAF0EA;color:#8B4A2B;">&#9672; Swinging</span></div></td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <div><strong>How to Play:</strong> Roll 1 die for Slot 1, then Slots 2, 3, and 4. Dance the phrase twice! Lock 3 slots and re-roll 1 slot to break autopilot.</div>
+      <div><strong>Legend:</strong> Green bar = Core (1&ndash;4) &middot; Gold bar = Approachable Tweaks (5&ndash;6)</div>
+    </footer>
+  </div>
+</body>
+</html>

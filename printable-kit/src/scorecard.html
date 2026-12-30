@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Slot &amp; Roll — Game Night Roll Sheet &amp; Scorecard (2-Up)</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #FFFFFF;
+    color: #2A2024;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .serif { font-family: 'Baskerville', 'GFS Baskerville', Georgia, 'Times New Roman', serif; }
+  .gold-rule { width: 1.5in; height: 1.5pt; background: #B08A3E; margin: 6pt auto 0; }
+
+  body { width: 8.5in; height: 11in; background: #FFFFFF; display: flex; flex-direction: column; }
+  .half-sheet {
+    width: 8.5in; height: 5.5in;
+    padding: 0.28in 0.36in;
+    background: #F1E7D3;
+  }
+  .cut-line {
+    width: 8.5in; height: 0;
+    border-top: 1pt dashed #9B8868;
+    position: relative;
+  }
+  .cut-label {
+    position: absolute; top: -6.5pt; right: 0.4in;
+    background: #F1E7D3; padding: 0 5pt;
+    font-size: 6.5pt; color: #7B6970; letter-spacing: 0.8pt; text-transform: uppercase;
+  }
+  .sc-frame {
+    width: 100%; height: 100%;
+    background: #FAF5EA;
+    border: 1.5pt solid #B08A3E;
+    padding: 0.2in 0.26in 0.16in;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sc-top {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1pt solid #D9C7A3; padding-bottom: 6pt;
+  }
+  .eyebrow { font-size: 6.8pt; letter-spacing: 1.8pt; color: #8B4A2B; font-weight: 700; }
+  .sc-title { font-size: 16pt; font-weight: 700; color: #2A2024; line-height: 1.1; }
+  .mode-checks { display: flex; gap: 12pt; font-size: 8.5pt; font-weight: 600; color: #2A2024; }
+  .names-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16pt;
+    margin: 8pt 0 7pt; font-size: 8.5pt;
+  }
+  .name-line { display: flex; align-items: flex-end; gap: 6pt; }
+  .blank { flex: 1; border-bottom: 0.9pt solid #8C7B65; height: 11pt; }
+  .sc-table { width: 100%; border-collapse: collapse; flex: 1; }
+  .sc-table th {
+    background: #EFE4CE; font-size: 7.4pt; padding: 4.5pt 4pt;
+    text-align: center; border-bottom: 1.2pt solid #B08A3E; color: #2A2024;
+  }
+  .sc-table td {
+    border: 0.6pt solid #D6C4A3; height: 26pt; text-align: center; font-size: 8pt; color: #5B4A50;
+  }
+  .rnd-td { font-family: 'Baskerville', Georgia, serif; font-weight: 700; font-size: 9.5pt; background: #F5ECDC; color: #2A2024; }
+  .pts-td { font-size: 7.5pt; color: #5B4A50; }
+  .sc-bottom {
+    margin-top: 8pt; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sc-note { font-size: 7.2pt; color: #5B4A50; }
+  .total-box {
+    font-family: 'Baskerville', Georgia, serif; font-size: 11pt; font-weight: 700;
+    background: #F1E7D3; border: 1pt solid #B08A3E; border-radius: 4pt;
+    padding: 3pt 10pt; display: flex; align-items: flex-end; gap: 6pt;
+  }
+  .tot-blank { display: inline-block; width: 32pt; border-bottom: 1pt solid #2A2024; }
+</style>
+</head>
+<body>
+  
+        <div class="half-sheet">
+          <div class="sc-frame">
+            <div class="sc-top">
+              <div>
+                <div class="eyebrow">FLEUR DE DANCE &middot; GAME NIGHT ROLL SHEET</div>
+                <div class="sc-title serif">Slot &amp; Roll Scorecard</div>
+              </div>
+              <div class="mode-checks">
+                <span>&#9744; 1d6 Starter</span>
+                <span>&#9744; 2d6 Full Mozart</span>
+              </div>
+            </div>
+
+            <div class="names-row">
+              <div class="name-line"><strong>Lead / Partner A:</strong> <span class="blank"></span></div>
+              <div class="name-line"><strong>Follow / Partner B:</strong> <span class="blank"></span></div>
+            </div>
+
+            <table class="sc-table">
+              <thead>
+                <tr>
+                  <th style="width:7%;">Rnd</th>
+                  <th style="width:11%;border-top:2pt solid #8B4A2B;">1. Setup</th>
+                  <th style="width:12%;border-top:2pt solid #48607A;">2. Redirect</th>
+                  <th style="width:11%;border-top:2pt solid #7A2333;">3. Accent</th>
+                  <th style="width:11%;border-top:2pt solid #2F6E5B;">4. Reset</th>
+                  <th style="width:30%;border-top:2pt solid #B08A3E;">Twist Card / Cue Word</th>
+                  <th style="width:18%;border-top:2pt solid #2A2024;">Flow / Twist</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr>
+              <td class="rnd-td">1</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">2</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">3</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">4</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">5</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">6</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+              </tbody>
+            </table>
+
+            <div class="sc-bottom">
+              <div class="sc-note"><strong>Scoring:</strong> Complete 4-slot sequence cleanly = <strong>+2 pts</strong> &middot; Nail Twist Card = <strong>+1 bonus pt</strong> &middot; Lock: Open L-R Anchor</div>
+              <div class="total-box">Total: <span class="tot-blank"></span></div>
+            </div>
+          </div>
+        </div>
+        
+  <div class="cut-line"><span class="cut-label">&#9986; Cut along dashed line</span></div>
+  
+        <div class="half-sheet">
+          <div class="sc-frame">
+            <div class="sc-top">
+              <div>
+                <div class="eyebrow">FLEUR DE DANCE &middot; GAME NIGHT ROLL SHEET</div>
+                <div class="sc-title serif">Slot &amp; Roll Scorecard</div>
+              </div>
+              <div class="mode-checks">
+                <span>&#9744; 1d6 Starter</span>
+                <span>&#9744; 2d6 Full Mozart</span>
+              </div>
+            </div>
+
+            <div class="names-row">
+              <div class="name-line"><strong>Lead / Partner A:</strong> <span class="blank"></span></div>
+              <div class="name-line"><strong>Follow / Partner B:</strong> <span class="blank"></span></div>
+            </div>
+
+            <table class="sc-table">
+              <thead>
+                <tr>
+                  <th style="width:7%;">Rnd</th>
+                  <th style="width:11%;border-top:2pt solid #8B4A2B;">1. Setup</th>
+                  <th style="width:12%;border-top:2pt solid #48607A;">2. Redirect</th>
+                  <th style="width:11%;border-top:2pt solid #7A2333;">3. Accent</th>
+                  <th style="width:11%;border-top:2pt solid #2F6E5B;">4. Reset</th>
+                  <th style="width:30%;border-top:2pt solid #B08A3E;">Twist Card / Cue Word</th>
+                  <th style="width:18%;border-top:2pt solid #2A2024;">Flow / Twist</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr>
+              <td class="rnd-td">1</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">2</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">3</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">4</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">5</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+            <tr>
+              <td class="rnd-td">6</td>
+              <td></td><td></td><td></td><td></td>
+              <td class="tw-td"></td>
+              <td class="pts-td">&#9744; +2 &nbsp; &#9744; +1</td>
+            </tr>
+            
+              </tbody>
+            </table>
+
+            <div class="sc-bottom">
+              <div class="sc-note"><strong>Scoring:</strong> Complete 4-slot sequence cleanly = <strong>+2 pts</strong> &middot; Nail Twist Card = <strong>+1 bonus pt</strong> &middot; Lock: Open L-R Anchor</div>
+              <div class="total-box">Total: <span class="tot-blank"></span></div>
+            </div>
+          </div>
+        </div>
+        
+</body>
+</html>
