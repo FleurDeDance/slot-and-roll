@@ -1982,6 +1982,34 @@
     }
   });
 
+  // ---------- Exit Cleanup (Stop All Music, Timers & Audio) ----------
+  function stopAllMediaAndTimers() {
+    stopRoundTimer();
+    state.simpleMusicOpen = false;
+    state.studioMusicOpen = false;
+    ["simpleYtIframe", "ytIframe"].forEach((id) => {
+      const iframe = document.getElementById(id);
+      if (iframe && iframe.getAttribute("src")) {
+        iframe.removeAttribute("src");
+      }
+    });
+    if (audioCtx) {
+      try {
+        audioCtx.suspend().catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  window.addEventListener("pagehide", stopAllMediaAndTimers);
+  window.addEventListener("beforeunload", stopAllMediaAndTimers);
+  window.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "fddStopAudio") {
+      stopAllMediaAndTimers();
+      renderSimpleView();
+      renderStudioControls();
+    }
+  });
+
   // ---------- Init ----------
   initIframeAutoResize();
   setDarkMode(state.darkMode, true);
