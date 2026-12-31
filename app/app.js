@@ -1,7 +1,7 @@
 /*
  * Slot & Roll — Interactive App Engine
- * Works 100% offline with localStorage persistence, Web Audio metronome,
- * 1d6 / 2d6 bell-curve rolling, 32-Beat Phrase Lock, and Studio Projector Mode.
+ * Works offline with safe localStorage persistence, 92 BPM YouTube mix integration,
+ * 1d6 / 2d6 bell-curve rolling, 24 / 32 Phrase Lock, and Studio Projector Mode.
  */
 
 (function () {
@@ -19,30 +19,68 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function normalizeDeckData(parsed) {
+    if (!parsed || typeof parsed !== "object" || !parsed.mozart2d6 || !parsed.starter1d6 || !Array.isArray(parsed.slots)) {
+      return null;
+    }
+    if (!parsed.bellCurve2d6) {
+      parsed.bellCurve2d6 = deepClone(DEFAULT_DATA.bellCurve2d6);
+    }
+    if (!Array.isArray(parsed.tripleFamilies)) {
+      parsed.tripleFamilies = deepClone(DEFAULT_DATA.tripleFamilies);
+    }
+    if (!parsed.phraseExtensions) {
+      parsed.phraseExtensions = deepClone(DEFAULT_DATA.phraseExtensions);
+    }
+    if (!Array.isArray(parsed.twistCards)) {
+      parsed.twistCards = [];
+    }
+    const existingTwistIds = new Set(parsed.twistCards.map((t) => t.id));
+    (DEFAULT_DATA.twistCards || []).forEach((dt) => {
+      if (!existingTwistIds.has(dt.id)) {
+        parsed.twistCards.push(deepClone(dt));
+      }
+    });
+    return parsed;
+  }
+
   function loadDeckData() {
     try {
-      const raw = localStorage.getItem(STORAGE_CUSTOM_KEY);
+      const raw = safeStorageGet(STORAGE_CUSTOM_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.mozart2d6 && parsed.starter1d6 && parsed.slots) {
-          if (!parsed.tripleFamilies) {
-            parsed.tripleFamilies = deepClone(DEFAULT_DATA.tripleFamilies);
-          }
-          if (!parsed.phraseExtensions) {
-            parsed.phraseExtensions = deepClone(DEFAULT_DATA.phraseExtensions);
-          }
-          // Merge any newly added default Twist Cards & updated tw-04 if missing
-          const existingTwistIds = new Set((parsed.twistCards || []).map((t) => t.id));
-          (DEFAULT_DATA.twistCards || []).forEach((dt) => {
-            if (!existingTwistIds.has(dt.id)) {
-              parsed.twistCards.push(deepClone(dt));
-            }
-          });
-          return { data: parsed, isCustom: true };
+        const normalized = normalizeDeckData(JSON.parse(raw));
+        if (normalized) {
+          return { data: normalized, isCustom: true };
         }
       }
     } catch (_) {
-      // Ignore storage errors and fall back to studio default
+      // Ignore storage/parse errors and fall back to studio default
     }
     return { data: deepClone(DEFAULT_DATA), isCustom: false };
   }
@@ -52,7 +90,7 @@
   let isCustomDeck = loaded.isCustom;
 
   const urlViewParam = new URLSearchParams(window.location.search).get("view");
-  const savedView = localStorage.getItem(STORAGE_VIEW_KEY);
+  const savedView = safeStorageGet(STORAGE_VIEW_KEY);
   const initialView =
     urlViewParam === "studio" || urlViewParam === "simple"
       ? urlViewParam
@@ -60,7 +98,7 @@
         ? "studio"
         : "simple";
   const initialMode = initialView === "simple" ? "starter1d6" : "mozart2d6";
-  const savedRole = localStorage.getItem(STORAGE_ROLE_KEY);
+  const savedRole = safeStorageGet(STORAGE_ROLE_KEY);
   const hasSavedRole = savedRole === "lead" || savedRole === "follow" || savedRole === "both";
 
   const state = {
@@ -73,7 +111,7 @@
     simpleTripleOpen: false,
     mode: initialMode, // "mozart2d6" | "starter1d6"
     phraseLock: false,
-    darkMode: localStorage.getItem(STORAGE_DARK_KEY) === "1",
+    darkMode: safeStorageGet(STORAGE_DARK_KEY) === "1",
     projectorMode: false,
     studioCueMode: "compact", // "compact" | "lead" | "follow" | "both"
     studioMusicOpen: false,
@@ -101,7 +139,6 @@
       reset: false
     },
     activeTwist: null,
-    lastTwistIndex: -1,
     twistFilter: "all", // "all" | category name
     activeTriple: null, // { familyId, roll }
     tripleFilter: "all", // "all" | "swinging" | "springing" | "driving"
@@ -111,7 +148,7 @@
 
   function loadSavedCombos() {
     try {
-      const raw = localStorage.getItem(STORAGE_SAVED_KEY);
+      const raw = safeStorageGet(STORAGE_SAVED_KEY);
       return raw ? JSON.parse(raw) : [];
     } catch (_) {
       return [];
@@ -119,9 +156,7 @@
   }
 
   function persistSavedCombos() {
-    try {
-      localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(state.savedCombos));
-    } catch (_) {}
+    safeStorageSet(STORAGE_SAVED_KEY, JSON.stringify(state.savedCombos));
   }
 
   // ---------- Dice Helpers ----------
@@ -180,7 +215,11 @@
     return "Wildcard";
   }
 
-  // ---------- Rolling Engine (with Optional 32-Beat Phrase Lock) ----------
+  // ---------- Rolling Engine (with Optional 24 / 32 Phrase Lock) ----------
+  function getCurrentTotalBeats() {
+    return deck.slots.reduce((sum, s) => sum + getMove(s.id, state.rolls[s.id].total).beats, 0);
+  }
+
   function rollAllSlots() {
     const slotIds = deck.slots.map((s) => s.id);
     const unlockedIds = slotIds.filter((id) => !state.locked[id]);
@@ -194,11 +233,10 @@
         state.rolls[id] = rollForMode(state.mode);
       });
     } else {
-      // Phrase Lock: aim for 32 beats (or 24 beats if 32 isn't reachable with current locks/mode)
-      const targetCandidates = state.mode === "mozart2d6" ? [32, 24] : [24, 32];
+      // 24 / 32 Phrase Lock: accept the first natural 24-beat (3x8) or 32-beat (4x8) roll
+      // so the natural Mozart 2d6 bell curve is preserved instead of forcing Slot 1 Wildcards.
       let found = null;
 
-      // Try natural probability-weighted rolls first so the Mozart bell curve is preserved!
       for (let attempt = 0; attempt < 240; attempt++) {
         const trial = {};
         let sum = 0;
@@ -207,12 +245,9 @@
           trial[id] = r;
           sum += getMove(id, r.total).beats;
         });
-        if (sum === targetCandidates[0]) {
+        if (sum === 24 || sum === 32) {
           found = trial;
           break;
-        }
-        if (!found && sum === targetCandidates[1]) {
-          found = trial;
         }
       }
 
@@ -225,7 +260,7 @@
         unlockedIds.forEach((id) => {
           state.rolls[id] = rollForMode(state.mode);
         });
-        showToast("Current locks can't sum to 24/32 — see phrasing extension hint!");
+        showToast("Current locks can't sum to 24 or 32 — see phrasing hint!");
       }
     }
 
@@ -236,7 +271,21 @@
     if (state.locked[slotId]) {
       state.locked[slotId] = false;
     }
-    state.rolls[slotId] = rollForMode(state.mode);
+    const prevTotal = state.rolls[slotId] ? state.rolls[slotId].total : null;
+    let next = rollForMode(state.mode);
+    for (let tries = 0; tries < 12 && next.total === prevTotal; tries++) {
+      next = rollForMode(state.mode);
+    }
+    if (next.total === prevTotal) {
+      const nextTotal =
+        state.mode === "starter1d6"
+          ? (prevTotal % 6) + 1
+          : prevTotal === 12
+            ? 2
+            : prevTotal + 1;
+      next = { dice: dicePairForTotal(state.mode, nextTotal), total: nextTotal };
+    }
+    state.rolls[slotId] = next;
     renderAll([slotId]);
   }
 
@@ -259,10 +308,9 @@
     state.mode = newMode;
     deck.slots.forEach((s) => {
       state.locked[s.id] = false;
-      state.rolls[s.id] = rollForMode(newMode);
     });
-    renderAll(deck.slots.map((s) => s.id));
-    showToast(newMode === "mozart2d6" ? "Switched to 2d6 Full Mozart Mode" : "Switched to 1d6 Starter Mode");
+    rollAllSlots();
+    showToast(newMode === "mozart2d6" ? "Switched to Social Floor (2 Dice) Mode" : "Switched to Foundations (1 Die) Mode");
   }
 
   // ---------- Rendering ----------
@@ -302,12 +350,12 @@
 
     document.getElementById("modeStarterBtn").classList.toggle("active", state.mode === "starter1d6");
     document.getElementById("modeMozartBtn").classList.toggle("active", state.mode === "mozart2d6");
-    projModeBadge.textContent = state.mode === "mozart2d6" ? "2d6 Full Mozart" : "1d6 Starter";
+    projModeBadge.textContent = state.mode === "mozart2d6" ? "Social Floor (2 Dice)" : "Foundations (1 Die)";
 
     const anyLocked = Object.values(state.locked).some(Boolean);
     unlockAllBtn.disabled = !anyLocked;
 
-    renderSimpleView();
+    renderSimpleView(animatedSlotIds);
     renderSequenceCards(animatedSlotIds);
     renderStudioControls();
     renderPhrasing();
@@ -317,6 +365,7 @@
     renderTripleBanner();
     renderSavedCombos();
     updateCustomStatusBadge();
+    syncYouTubeEmbeds();
   }
 
   function renderStudioControls() {
@@ -349,6 +398,7 @@
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", isOpen && p.id === `tab-${state.studioActiveTab}`);
     });
+    syncYouTubeEmbeds();
     notifyParentHeight();
   }
 
@@ -389,15 +439,15 @@
 
   function setExperienceView(viewName, silent = false) {
     state.view = viewName;
-    try {
-      localStorage.setItem(STORAGE_VIEW_KEY, viewName);
-    } catch (_) {}
+    safeStorageSet(STORAGE_VIEW_KEY, viewName);
     if (viewName === "simple") {
       state.simpleStep = 0;
+      deck.slots.forEach((s) => {
+        state.locked[s.id] = false;
+      });
       if (state.mode !== "starter1d6") {
         state.mode = "starter1d6";
         deck.slots.forEach((s) => {
-          state.locked[s.id] = false;
           state.rolls[s.id] = rollForMode("starter1d6");
         });
       }
@@ -407,12 +457,24 @@
       showToast(
         viewName === "simple"
           ? "Simple View — one calm step at a time"
-          : "Studio View — full teaching, 2d6 & game-night toolkit"
+          : "Studio View — full teaching, 1-die/2-dice & game-night toolkit"
       );
     }
   }
 
-  function renderSimpleView() {
+  function formatSimpleTwistText(text) {
+    return String(text || "")
+      .replace(/\bSlots 1–2\b/g, "Steps 1–2")
+      .replace(/\bSlots 3–4\b/g, "Steps 3–4")
+      .replace(/\bSlot 1\b/g, "Step 1")
+      .replace(/\bSlot 2\b/g, "Step 2")
+      .replace(/\bSlot 3\b/g, "Step 3")
+      .replace(/\bSlot 4\b/g, "Step 4")
+      .replace(/\b4-slot\b/gi, "4-move")
+      .replace(/\bfour slots\b/gi, "four steps");
+  }
+
+  function renderSimpleView(animatedSlotIds = []) {
     // Sync role label & collapsible "More practice options" drawer
     simpleCurrentRoleLblEl.textContent = roleLabel(state.simpleRole);
     simpleMoreToggleEl.setAttribute("aria-expanded", String(state.simpleMoreOpen));
@@ -517,8 +579,9 @@
         `;
       }
 
+      const isRolling = animatedSlotIds.includes(slot.id);
       simpleStageEl.innerHTML = `
-        <article class="spotlight-card" style="--slot-color:${slot.color}; --slot-bg:${slot.accentBg};">
+        <article class="spotlight-card ${isRolling ? "rolling" : ""}" style="--slot-color:${slot.color}; --slot-bg:${slot.accentBg};">
           <div class="spot-header">
             <div>
               <div class="spot-step-badge">Step ${slot.number} of 4 &middot; ${escapeHTML(info.title)}</div>
@@ -560,11 +623,11 @@
         .map((slot, idx) => {
           const mv = getMove(slot.id, state.rolls[slot.id].total);
           return `
-            <div class="recap-tile" style="--slot-color:${slot.color};" data-simple-step="${idx}" title="Click to review Step ${slot.number}">
+            <button type="button" class="recap-tile" style="--slot-color:${slot.color};" data-simple-step="${idx}" title="Click to review Step ${slot.number}">
               <div class="recap-step-lbl">Step ${slot.number} &middot; ${mv.beats} counts</div>
               <div class="recap-move-name">${escapeHTML(mv.name)}</div>
               <div class="recap-feel">Focus Word: <strong>${escapeHTML(mv.cueWord)}</strong></div>
-            </div>
+            </button>
           `;
         })
         .join("");
@@ -637,13 +700,15 @@
       }
     }
 
-    // Sync simple twist card if active
+    // Sync simple twist card visibility & content
+    simpleTwistCardEl.classList.toggle("hidden", !state.activeTwist);
     if (state.activeTwist) {
       simpleTwCategoryEl.textContent = `Optional Twist · ${state.activeTwist.category}`;
-      simpleTwTitleEl.textContent = state.activeTwist.title;
-      simpleTwPromptEl.textContent = state.activeTwist.prompt;
+      simpleTwTitleEl.textContent = formatSimpleTwistText(state.activeTwist.title);
+      simpleTwPromptEl.textContent = formatSimpleTwistText(state.activeTwist.prompt);
     }
 
+    syncYouTubeEmbeds();
     notifyParentHeight();
   }
 
@@ -691,11 +756,14 @@
               <div class="slot-card-controls">
                 <button type="button" class="icon-btn ${isLocked ? "active-lock" : ""}"
                         data-action="lock" data-slot="${slot.id}"
+                        aria-pressed="${isLocked ? "true" : "false"}"
+                        aria-label="${isLocked ? `Unlock ${slot.name}` : `Lock ${slot.name}`}"
                         title="${isLocked ? "Unlock this slot" : "Lock this slot"}">
                   ${isLocked ? "&#x1F512;" : "&#x1F513;"}
                 </button>
                 <button type="button" class="icon-btn"
                         data-action="reroll" data-slot="${slot.id}"
+                        aria-label="Re-roll ${slot.name}"
                         title="Re-roll just ${slot.name}">
                   &#x1F3B2;
                 </button>
@@ -738,28 +806,33 @@
 
     const mod8 = total % 8;
     const isExact = mod8 === 0;
+    const targetPhrase = total <= 32 ? 32 : Math.ceil(total / 8) * 8;
+    const gapToTarget = targetPhrase - total;
     phrasingReadoutEl.classList.toggle("exact-phrase", isExact);
 
     if (total === 32) {
       phraseHintEl.textContent = "Exact 32-beat musical phrase (4 × 8) — lands squarely on Beat 1!";
     } else if (total === 24) {
       phraseHintEl.textContent = "Exact 24-beat mini-phrase (3 × 8) — add +8 beats to fill a full 32-beat phrase";
+    } else if (isExact) {
+      phraseHintEl.textContent = `Exact ${total}-beat phrase (${total / 8} × 8) — lands squarely on Beat 1!`;
     } else {
-      const to32 = total < 32 ? 32 - total : 8 - mod8;
-      phraseHintEl.textContent = `Rolling counts · Add +${to32} beats to finish a 32-beat musical phrase`;
+      phraseHintEl.textContent = `Rolling counts · Add +${gapToTarget} beats to finish a ${targetPhrase}-beat musical phrase`;
     }
 
-    renderPhraseExtensions(total);
+    renderPhraseExtensions(total, targetPhrase, gapToTarget);
   }
 
-  function renderPhraseExtensions(total) {
+  function renderPhraseExtensions(total, targetPhrase, gapToTarget) {
     const extMap = deck.phraseExtensions || DEFAULT_DATA.phraseExtensions || {};
-    const gapTo32 = total <= 32 ? 32 - total : (8 - (total % 8)) % 8;
+    const isCompletePhrase = gapToTarget === 0;
 
     toggleExtBtnEl.setAttribute("aria-expanded", String(state.showPhraseExt));
     extArrowEl.innerHTML = state.showPhraseExt ? "&#x25BE;" : "&#x25B8;";
     if (extBtnLabelEl) {
-      extBtnLabelEl.textContent = gapTo32 === 0 ? "Exact 32 ✓" : `Finish 32 (+${gapTo32})`;
+      extBtnLabelEl.textContent = isCompletePhrase
+        ? `Exact ${total} ✓`
+        : `Finish ${targetPhrase} (+${gapToTarget})`;
     }
 
     if (!state.showPhraseExt) {
@@ -768,34 +841,34 @@
     }
 
     phraseExtPanelEl.classList.remove("hidden");
-    phraseExtPanelEl.classList.toggle("exact-32", gapTo32 === 0);
+    phraseExtPanelEl.classList.toggle("exact-32", isCompletePhrase);
 
-    if (gapTo32 === 0) {
-      phraseExtKickerEl.textContent = "EXACT 32-BEAT PHRASE COMPLETE (4 × 8)";
+    if (isCompletePhrase) {
+      phraseExtKickerEl.textContent = `EXACT ${total}-BEAT PHRASE COMPLETE (${total / 8} × 8)`;
       phraseExtSubEl.textContent = "Zero extension needed — this sequence lands squarely on Beat 1 of the next major musical phrase!";
       phraseExtGridEl.innerHTML = `
         <div class="ext-idea-card">
           <div class="ext-idea-title">Hit the Chorus Break</div>
-          <div class="ext-idea-detail">Use Slot 4's final anchor on counts 31&amp;32 to breathe and launch right into Beat 1 of the new phrase.</div>
+          <div class="ext-idea-detail">Use Slot 4's final anchor on counts ${total - 1}&amp;${total} to breathe and launch right into Beat 1 of the new phrase.</div>
         </div>
         <div class="ext-idea-card">
           <div class="ext-idea-title">Seamless Loop</div>
-          <div class="ext-idea-detail">Because Slot 4 resolves to neutral Open L-R, you can immediately roll into a fresh 32-beat phrase.</div>
+          <div class="ext-idea-detail">Because Slot 4 resolves to neutral Open L-R, you can immediately roll into a fresh phrase.</div>
         </div>
         <div class="ext-idea-card">
           <div class="ext-idea-title">Musicality Bonus</div>
-          <div class="ext-idea-detail">Try pairing this exact 32-beat roll with an <strong>Artistic Expression</strong> Twist Card!</div>
+          <div class="ext-idea-detail">Try pairing this exact ${total}-beat roll with an <strong>Artistic Expression</strong> Twist Card!</div>
         </div>
       `;
       return;
     }
 
-    const ideas = extMap[String(gapTo32)] || extMap["2"] || [];
-    phraseExtKickerEl.textContent = `FINISH THE 32-BEAT PHRASE (+${gapTo32} BEATS NEEDED)`;
+    const ideas = extMap[String(gapToTarget)] || extMap["2"] || [];
+    phraseExtKickerEl.textContent = `FINISH THE ${targetPhrase}-BEAT PHRASE (+${gapToTarget} BEATS NEEDED)`;
     phraseExtSubEl.textContent =
       total === 24
         ? "Already hits Beat 1 of the 4th 8-count — pick any +8 beat finisher below to complete the full 32-beat phrase:"
-        : `Pick any +${gapTo32} beat WCS extension below to land cleanly on Beat 1 of the next major phrase:`;
+        : `Pick any +${gapToTarget} beat WCS extension below to land cleanly on Beat 1 of the next major phrase:`;
 
     phraseExtGridEl.innerHTML = ideas
       .map(
@@ -814,8 +887,8 @@
     bellCurveBoxEl.classList.toggle("hidden", !isMozart);
     tierLegendEl.style.display = isMozart ? "flex" : "none";
     lookupHeadingEl.textContent = isMozart
-      ? "2d6 Full Mozart Bell-Curve Table"
-      : "1d6 Starter Quick-Play Table";
+      ? "Social Floor (2 Dice) — Bell-Curve Table"
+      : "Foundations (1 Die) — Quick-Play Table";
 
     if (!isMozart) return;
 
@@ -943,7 +1016,7 @@
     }
     const v = fam.variations.find((x) => x.roll === state.activeTriple.roll) || fam.variations[0];
     tripleBannerInnerEl.style.setProperty("--tf-color", fam.color);
-    tripleDieBoxEl.innerHTML = `${renderDieSVG(v.roll)}<span class="triple-die-label">1d6 &middot; #${v.roll}</span>`;
+    tripleDieBoxEl.innerHTML = `${renderDieSVG(v.roll)}<span class="triple-die-label">Roll #${v.roll}</span>`;
     tripleFamNameEl.textContent = `${fam.name} Triple`;
     tripleFamTaglineEl.textContent = fam.tagline;
     tripleBasicBadgeEl.classList.toggle("hidden", !v.isBasic);
@@ -1000,33 +1073,52 @@
   const twistTitleEl = document.getElementById("twistTitle");
   const twistPromptEl = document.getElementById("twistPrompt");
 
-  function drawTwistCard() {
-    const allCards = deck.twistCards || [];
-    if (!allCards.length) return;
-    const pool =
-      state.twistFilter === "all"
-        ? allCards
-        : allCards.filter((c) => c.category === state.twistFilter);
-    const cards = pool.length ? pool : allCards;
-
-    let idx = Math.floor(Math.random() * cards.length);
-    if (cards.length > 1 && state.activeTwist && cards[idx].id === state.activeTwist.id) {
-      idx = (idx + 1) % cards.length;
+  function applyTwistCardToUI(card) {
+    state.activeTwist = card;
+    if (!card) {
+      twistBannerEl.classList.add("hidden");
+      simpleTwistCardEl.classList.add("hidden");
+      return;
     }
-    state.activeTwist = cards[idx];
-    twistCategoryEl.textContent = state.activeTwist.category;
-    twistCueWordEl.textContent = `Cue: ${state.activeTwist.cueWord}`;
-    twistTitleEl.textContent = state.activeTwist.title;
-    twistPromptEl.textContent = state.activeTwist.prompt;
+    twistCategoryEl.textContent = card.category;
+    twistCueWordEl.textContent = `Cue: ${card.cueWord}`;
+    twistTitleEl.textContent = card.title;
+    twistPromptEl.textContent = card.prompt;
     document.querySelectorAll("[data-tw-filter]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.twFilter === state.twistFilter);
     });
     twistBannerEl.classList.remove("hidden");
   }
 
+  function drawTwistCard() {
+    const allCards = deck.twistCards || [];
+    if (!allCards.length) return;
+    const totalBeats = getCurrentTotalBeats();
+    const isExactPhrase = totalBeats % 8 === 0 || state.phraseLock;
+    const inSimple = state.view === "simple" && !state.projectorMode;
+
+    let pool =
+      state.twistFilter === "all" || inSimple
+        ? allCards
+        : allCards.filter((c) => c.category === state.twistFilter);
+
+    pool = pool.filter((c) => {
+      if (inSimple && c.studioOnly) return false;
+      if (isExactPhrase && c.id === "tw-12") return false;
+      return true;
+    });
+
+    const cards = pool.length ? pool : allCards;
+
+    let idx = Math.floor(Math.random() * cards.length);
+    if (cards.length > 1 && state.activeTwist && cards[idx].id === state.activeTwist.id) {
+      idx = (idx + 1) % cards.length;
+    }
+    applyTwistCardToUI(cards[idx]);
+  }
+
   function clearTwistCard() {
-    state.activeTwist = null;
-    twistBannerEl.classList.add("hidden");
+    applyTwistCardToUI(null);
   }
 
   // ---------- Saved Combos ----------
@@ -1045,7 +1137,9 @@
       rolls: summary.map((x) => x.roll),
       moves: summary.map((x) => x.name),
       totalBeats,
-      twist: state.activeTwist ? state.activeTwist.title : null
+      twist: state.activeTwist ? state.activeTwist.title : null,
+      twistId: state.activeTwist ? state.activeTwist.id : null,
+      triple: state.activeTriple ? { ...state.activeTriple } : null
     };
     state.savedCombos.unshift(entry);
     if (state.savedCombos.length > 30) state.savedCombos.pop();
@@ -1062,16 +1156,18 @@
     }
     savedCombosListEl.innerHTML = state.savedCombos
       .map((item) => {
-        const badge = item.mode === "mozart2d6" ? "2d6" : "1d6";
+        const badge = item.mode === "mozart2d6" ? "2-Dice" : "1-Die";
+        const tripleFam = item.triple ? getTripleFamilyObj(item.triple.familyId) : null;
+        const tripleLabel = tripleFam ? ` &middot; Triple: ${escapeHTML(tripleFam.name)} #${item.triple.roll}` : "";
         return `
           <div class="saved-item">
-            <div class="saved-item-main" data-load-saved="${item.id}">
+            <button type="button" class="saved-item-main" data-load-saved="${item.id}">
               <div class="saved-item-title">[${badge}] Roll ${item.rolls.join("–")} &middot; ${item.totalBeats} beats${
                 item.twist ? ` &middot; Twist: ${escapeHTML(item.twist)}` : ""
-              }</div>
+              }${tripleLabel}</div>
               <div class="saved-item-moves">${item.moves.map(escapeHTML).join(" &rarr; ")}</div>
-            </div>
-            <button type="button" class="icon-btn" data-delete-saved="${item.id}" title="Delete saved combo">&times;</button>
+            </button>
+            <button type="button" class="icon-btn" data-delete-saved="${item.id}" aria-label="Delete saved combo" title="Delete saved combo">&times;</button>
           </div>
         `;
       })
@@ -1087,6 +1183,15 @@
       state.locked[slot.id] = false;
       state.rolls[slot.id] = { dice: dicePairForTotal(item.mode, r), total: r };
     });
+
+    const twistCard = item.twistId
+      ? (deck.twistCards || []).find((t) => t.id === item.twistId) || null
+      : item.twist
+        ? (deck.twistCards || []).find((t) => t.title === item.twist) || null
+        : null;
+    applyTwistCardToUI(twistCard);
+
+    state.activeTriple = item.triple ? { ...item.triple } : null;
     renderAll(deck.slots.map((s) => s.id));
     showToast("Loaded saved sequence onto board!");
   }
@@ -1095,22 +1200,48 @@
   const FDD_MIX_URL = "https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es";
   const FDD_MIX_EMBED_URL = "https://www.youtube.com/embed/VbMob1-aJgs?rel=0";
 
-  function initYouTubeEmbeds() {
-    const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+  function syncYouTubeEmbeds() {
+    const canEmbed =
+      (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+      navigator.onLine !== false;
+    const simpleVisible =
+      state.view === "simple" &&
+      state.simpleRoleChosen &&
+      state.simpleMusicOpen &&
+      !state.projectorMode;
+    const studioVisible =
+      state.view === "studio" &&
+      state.studioMusicOpen &&
+      !state.projectorMode;
+
     const pairs = [
-      ["simpleYtWrap", "simpleYtIframe", "simpleYtFallback"],
-      ["ytEmbedWrap", "ytIframe", "studioYtFallback"]
+      ["simpleYtWrap", "simpleYtIframe", "simpleYtFallback", simpleVisible],
+      ["ytEmbedWrap", "ytIframe", "studioYtFallback", studioVisible]
     ];
-    pairs.forEach(([wrapId, iframeId, fallbackId]) => {
+
+    pairs.forEach(([wrapId, iframeId, fallbackId, isVisible]) => {
       const wrap = document.getElementById(wrapId);
       const iframe = document.getElementById(iframeId);
       const fallback = document.getElementById(fallbackId);
       if (!wrap || !iframe || !fallback) return;
-      if (isHttp) {
-        iframe.src = FDD_MIX_EMBED_URL;
+
+      if (!isVisible) {
+        if (iframe.getAttribute("src")) {
+          iframe.removeAttribute("src");
+        }
+        return;
+      }
+
+      if (canEmbed) {
+        if (iframe.getAttribute("src") !== FDD_MIX_EMBED_URL) {
+          iframe.setAttribute("src", FDD_MIX_EMBED_URL);
+        }
         wrap.classList.remove("hidden");
         fallback.classList.add("hidden");
       } else {
+        if (iframe.getAttribute("src")) {
+          iframe.removeAttribute("src");
+        }
         wrap.classList.add("hidden");
         fallback.classList.remove("hidden");
       }
@@ -1120,36 +1251,47 @@
   let audioCtx = null;
 
   function ensureAudio() {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && (audioCtx.state === "suspended" || audioCtx.state === "interrupted")) {
+        return audioCtx.resume().catch(() => {});
+      }
+    } catch (_) {
+      // Ignore audio errors
     }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
+    return Promise.resolve();
   }
 
   function playChime() {
-    ensureAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    [523.25, 659.25, 783.99].forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + i * 0.11);
-      gain.gain.setValueAtTime(0.16, now + i * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now + i * 0.11);
-      osc.stop(now + i * 0.11 + 0.46);
+    Promise.resolve(ensureAudio()).then(() => {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      try {
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.16, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.46);
+        });
+      } catch (_) {
+        // Ignore audio scheduling errors
+      }
     });
   }
 
-  // ---------- Game Night Round Timer ----------
+  // ---------- Game Night Round Timer (Wall-Clock Synced) ----------
   let timerDefaultSec = 120;
   let timerRemaining = 120;
+  let timerEndAt = null;
   let timerInterval = null;
 
   const timerDisplayEl = document.getElementById("timerDisplay");
@@ -1167,28 +1309,55 @@
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    if (timerEndAt !== null) {
+      timerRemaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+      timerEndAt = null;
+    }
     timerStartBtn.innerHTML = "&#x25B6; Start Timer";
+  }
+
+  function resetRoundTimerAndCount() {
+    stopRoundTimer();
+    timerRemaining = timerDefaultSec;
+    renderTimer();
+    state.roundsDone = 0;
+    roundsDoneEl.textContent = "0";
+  }
+
+  function tickRoundTimer() {
+    if (timerEndAt === null) return;
+    const nextSec = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+    if (nextSec !== timerRemaining) {
+      timerRemaining = nextSec;
+      renderTimer();
+    }
+    if (timerRemaining <= 0) {
+      stopRoundTimer();
+      playChime();
+      state.roundsDone++;
+      roundsDoneEl.textContent = state.roundsDone;
+      showToast("Round complete! Rotate partners or roll a new sequence!");
+    }
   }
 
   function toggleRoundTimer() {
     if (timerInterval) {
       stopRoundTimer();
+      renderTimer();
       return;
     }
+    ensureAudio();
     if (timerRemaining <= 0) timerRemaining = timerDefaultSec;
+    timerEndAt = Date.now() + timerRemaining * 1000;
     timerStartBtn.innerHTML = "&#x23F8; Pause";
-    timerInterval = setInterval(() => {
-      timerRemaining--;
-      renderTimer();
-      if (timerRemaining <= 0) {
-        stopRoundTimer();
-        playChime();
-        state.roundsDone++;
-        roundsDoneEl.textContent = state.roundsDone;
-        showToast("Round complete! Rotate partners or roll a new sequence!");
-      }
-    }, 1000);
+    timerInterval = setInterval(tickRoundTimer, 250);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && timerInterval) {
+      tickRoundTimer();
+    }
+  });
 
   // ---------- Custom Deck Editor ----------
   const editModeSelect = document.getElementById("editModeSelect");
@@ -1239,19 +1408,18 @@
     document.body.classList.toggle("dark-mode", enabled);
     darkModeIconEl.innerHTML = enabled ? "&#x2600;" : "&#x263E;";
     darkModeLabelEl.textContent = enabled ? "Light Mode" : "Dark Mode";
-    try {
-      localStorage.setItem(STORAGE_DARK_KEY, enabled ? "1" : "0");
-    } catch (_) {}
+    safeStorageSet(STORAGE_DARK_KEY, enabled ? "1" : "0");
     if (!silent) {
       showToast(enabled ? "Switched to Dark Mode" : "Switched to Warm Parchment Light Mode");
     }
   }
 
-  function setProjectorMode(enabled) {
+  function setProjectorMode(enabled, syncFullscreen = true) {
     state.projectorMode = enabled;
     document.body.classList.toggle("projector-mode", enabled);
     document.getElementById("projectorBar").setAttribute("aria-hidden", String(!enabled));
-    if (window.parent !== window) {
+    syncYouTubeEmbeds();
+    if (syncFullscreen && window.parent !== window) {
       if (enabled && document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       } else if (!enabled && document.fullscreenElement && document.exitFullscreen) {
@@ -1261,14 +1429,17 @@
     notifyParentHeight();
   }
 
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && state.projectorMode) {
+      setProjectorMode(false, false);
+    }
+  });
+
   function notifyParentHeight() {
     if (window.parent === window) return;
     const shell = document.getElementById("appShell");
-    const h = Math.max(
-      shell ? shell.scrollHeight + 24 : 0,
-      document.body ? document.body.scrollHeight : 0,
-      680
-    );
+    const shellH = shell ? Math.ceil(shell.getBoundingClientRect().height) + 24 : 680;
+    const h = Math.max(shellH, 680);
     window.parent.postMessage({ type: "slotAndRollHeight", height: h }, "*");
   }
 
@@ -1276,7 +1447,6 @@
     if (window.parent === window) return;
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(() => notifyParentHeight());
-      ro.observe(document.body);
       const shell = document.getElementById("appShell");
       if (shell) ro.observe(shell);
     }
@@ -1325,13 +1495,15 @@
     state.simpleMoreOpen = false;
     state.simpleMusicOpen = false;
     state.simpleTripleOpen = false;
+    state.phraseLock = false;
+    document.getElementById("phraseLockToggle").checked = false;
+    state.twistFilter = "all";
+    state.tripleFilter = "all";
+    resetRoundTimerAndCount();
     clearTwistCard();
     clearTripleFocus();
-    simpleTwistCardEl.classList.add("hidden");
     Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
-    try {
-      localStorage.removeItem(STORAGE_ROLE_KEY);
-    } catch (_) {}
+    safeStorageRemove(STORAGE_ROLE_KEY);
     rollAllSlots();
     showToast("Started fresh!");
   });
@@ -1359,9 +1531,7 @@
     if (roleBtn) {
       state.simpleRole = roleBtn.dataset.simpleRole;
       state.simpleRoleChosen = true;
-      try {
-        localStorage.setItem(STORAGE_ROLE_KEY, state.simpleRole);
-      } catch (_) {}
+      safeStorageSet(STORAGE_ROLE_KEY, state.simpleRole);
       renderSimpleView();
       return;
     }
@@ -1423,6 +1593,8 @@
 
   document.getElementById("simpleClearTripleBtn").addEventListener("click", () => {
     state.simpleTripleOpen = false;
+    state.tripleFilter = "all";
+    clearTripleFocus();
     renderSimpleView();
   });
 
@@ -1472,7 +1644,7 @@
     state.phraseLock = e.target.checked;
     showToast(
       state.phraseLock
-        ? "Phrase Lock ON — rolls will aim for exact 32-beat / 24-beat phrases"
+        ? "24 / 32 Phrase Lock ON — rolls will aim for exact 24-beat (3×8) or 32-beat (4×8) phrases"
         : "Phrase Lock OFF — free-rolling WCS counts"
     );
   });
@@ -1529,11 +1701,14 @@
     Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
     state.phraseLock = false;
     document.getElementById("phraseLockToggle").checked = false;
+    state.twistFilter = "all";
+    state.tripleFilter = "all";
     state.studioCueMode = "compact";
     state.studioMusicOpen = false;
     state.studioKeyOpen = false;
     state.studioActiveTab = null;
     state.showPhraseExt = false;
+    resetRoundTimerAndCount();
     clearTwistCard();
     clearTripleFocus();
     rollAllSlots();
@@ -1688,9 +1863,7 @@
     mv.leadCue = editLeadCue.value.trim();
     mv.followCue = editFollowCue.value.trim();
     isCustomDeck = true;
-    try {
-      localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
-    } catch (_) {}
+    safeStorageSet(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
     populateEditorRolls();
     editRollSelect.value = String(r);
     loadEditorMoveFields();
@@ -1714,20 +1887,22 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      let normalized = null;
       try {
-        const parsed = JSON.parse(reader.result);
-        if (!parsed.mozart2d6 || !parsed.starter1d6 || !parsed.slots) {
-          throw new Error("Invalid format");
-        }
-        deck = parsed;
-        isCustomDeck = true;
-        localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
-        populateEditorRolls();
-        renderAll();
-        showToast("Imported custom deck!");
+        normalized = normalizeDeckData(JSON.parse(reader.result));
       } catch (_) {
-        showToast("Could not read deck JSON file");
+        normalized = null;
       }
+      if (!normalized) {
+        showToast("Could not read deck JSON file");
+        return;
+      }
+      deck = normalized;
+      isCustomDeck = true;
+      safeStorageSet(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
+      populateEditorRolls();
+      renderAll();
+      showToast("Imported custom deck!");
     };
     reader.readAsText(file);
     e.target.value = "";
@@ -1736,9 +1911,7 @@
   document.getElementById("resetDeckBtn").addEventListener("click", () => {
     deck = deepClone(DEFAULT_DATA);
     isCustomDeck = false;
-    try {
-      localStorage.removeItem(STORAGE_CUSTOM_KEY);
-    } catch (_) {}
+    safeStorageRemove(STORAGE_CUSTOM_KEY);
     populateEditorRolls();
     renderAll();
     showToast("Restored Fleur de Dance studio defaults");
@@ -1746,10 +1919,28 @@
 
   // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
-    const tag = (e.target && e.target.tagName) || "";
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    const tag = (target && target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (target && target.isContentEditable)) return;
 
-    if (state.view === "simple" && !state.projectorMode) {
+    const inSimple = state.view === "simple" && !state.projectorMode;
+    const onRoleGate = inSimple && !state.simpleRoleChosen;
+
+    if (e.key === "Escape" && state.projectorMode) {
+      setProjectorMode(false);
+      return;
+    }
+
+    if (e.key === "d" || e.key === "D") {
+      e.preventDefault();
+      setDarkMode(!state.darkMode);
+      return;
+    }
+
+    if (onRoleGate) return;
+
+    if (inSimple) {
       if (e.key === "ArrowRight" && state.simpleStep < 4) {
         e.preventDefault();
         state.simpleStep++;
@@ -1765,30 +1956,33 @@
     }
 
     if (e.code === "Space") {
+      if (target && target.closest && target.closest("button, a, [role='button'], summary")) return;
       e.preventDefault();
-      if (state.view === "simple" && !state.projectorMode) {
+      if (inSimple) {
         state.simpleStep = 0;
       }
       rollAllSlots();
     } else if (e.key === "f" || e.key === "F") {
       e.preventDefault();
       rollTripleFocus();
+      if (inSimple) {
+        state.simpleTripleOpen = true;
+        renderSimpleView();
+      }
     } else if (e.key === "t" || e.key === "T") {
       e.preventDefault();
       drawTwistCard();
-    } else if (e.key === "d" || e.key === "D") {
-      e.preventDefault();
-      setDarkMode(!state.darkMode);
+      if (inSimple) {
+        renderSimpleView();
+      }
     } else if (e.key === "p" || e.key === "P") {
+      if (inSimple) return;
       e.preventDefault();
       setProjectorMode(!state.projectorMode);
-    } else if (e.key === "Escape" && state.projectorMode) {
-      setProjectorMode(false);
     }
   });
 
   // ---------- Init ----------
-  initYouTubeEmbeds();
   initIframeAutoResize();
   setDarkMode(state.darkMode, true);
   populateEditorRolls();

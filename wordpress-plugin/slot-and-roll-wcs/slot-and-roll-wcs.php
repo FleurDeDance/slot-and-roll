@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Fleur de Dance — Slot & Roll (WCS Dice Game)
- * Description: Interactive West Coast Swing modular dice game (Simple View + Studio View, 1d6 Starter & 2d6 Full Mozart, Three Triple Families, 24 Twist Cards, 32-Beat Extension Tips, Dark Mode, Studio Projector Mode, and embedded FDD 92 BPM YouTube Mix). Use shortcode [slot_and_roll] on any page or post.
- * Version: 1.1.2
+ * Description: Interactive West Coast Swing modular dice game (Simple View + Studio View, Foundations 1-Die & Social Floor 2-Dice modes, Three Triple Families, 24 Twist Cards, 24/32 Phrase Lock & Extension Tips, Dark Mode, Studio Projector Mode, and embedded FDD 92 BPM YouTube Mix). Use shortcode [slot_and_roll] on any page or post.
+ * Version: 1.1.3
  * Author: Fleur de Dance
  * License: GPL-2.0-or-later
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FDD_SLOT_ROLL_VERSION', '1.1.2' );
+define( 'FDD_SLOT_ROLL_VERSION', '1.1.3' );
 
 /**
  * Render the [slot_and_roll] shortcode.

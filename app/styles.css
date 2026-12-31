@@ -162,6 +162,24 @@ html, body {
   box-shadow: 0 2px 6px rgba(42, 32, 36, 0.2);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.toggle-pill:has(input:focus-visible),
+.file-btn:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 /* Toggle Pill */
 .toggle-pill {
   display: inline-flex;
@@ -176,10 +194,7 @@ html, body {
   color: var(--ink);
   cursor: pointer;
   user-select: none;
-}
-
-.toggle-pill input {
-  display: none;
+  position: relative;
 }
 
 .toggle-track {
@@ -1110,6 +1125,7 @@ kbd {
 
 .triple-filter-row {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -1856,6 +1872,12 @@ a.btn,
 .saved-item-main {
   cursor: pointer;
   flex: 1;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
 }
 
 .saved-item-title {
@@ -2509,7 +2531,19 @@ body.dark-mode .role-pill-btn.active {
   border-radius: var(--radius-md);
   padding: 14px 16px;
   cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
   transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.spotlight-card.rolling .spot-die-wrap .die-svg {
+  animation: diceTumble 0.36s ease;
+}
+
+.spotlight-card.rolling .spot-title-block {
+  animation: fadeSlideDown 0.25s ease;
 }
 
 .recap-tile:hover {
@@ -2809,20 +2843,36 @@ body.dark-mode .role-pill-btn.active {
 }
 
 @media (max-width: 760px) {
+  .site-header {
+    padding: 16px 14px 14px;
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
   .simple-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simple-stepper .step-pill:last-child {
+    grid-column: 1 / -1;
   }
   .simple-tf-choices {
     grid-template-columns: 1fr;
   }
   .spotlight-card {
-    padding: 20px 18px 18px;
+    padding: 20px 16px 18px;
   }
   .spot-move-name {
     font-size: 1.75rem;
   }
   .recap-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .bell-pct {
+    display: none;
   }
 }
 
@@ -2952,6 +3002,7 @@ body.projector-mode .site-header,
 body.projector-mode .studio-toolbar,
 body.projector-mode .studio-subbar-left,
 body.projector-mode .mechanical-key-drawer,
+body.projector-mode .studio-music-drawer,
 body.projector-mode .board-footer-bar,
 body.projector-mode .workspace-tabs-section,
 body.projector-mode .site-footer {

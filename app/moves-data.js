@@ -849,7 +849,7 @@ window.SLOT_AND_ROLL_DATA = {
       "id": "tw-03",
       "category": "Connection & Feel",
       "title": "Featherweight Compression",
-      "prompt": "Make Slot 1's compression quiet and cushioned—imagine holding a delicate pastry between your palms.",
+      "prompt": "Make your next Sugar Push or compression moment quiet and cushioned—imagine holding a delicate pastry between your palms.",
       "cueWord": "Settle"
     },
     {
@@ -863,7 +863,7 @@ window.SLOT_AND_ROLL_DATA = {
       "id": "tw-05",
       "category": "Connection & Feel",
       "title": "Two-Finger Connection",
-      "prompt": "Connect L-to-R with just two relaxed fingers (no thumbs!) through Slot 1 and Slot 4.",
+      "prompt": "Whenever you're in L-to-R hand hold, connect with just two relaxed fingers (no thumbs!) for effortless responsiveness.",
       "cueWord": "Flight"
     },
     {
@@ -941,7 +941,8 @@ window.SLOT_AND_ROLL_DATA = {
       "category": "Playful & Social",
       "title": "Swap Partners After Slot 4",
       "prompt": "After resolving cleanly to Neutral Open L-R, rotate to a new partner for the next roll!",
-      "cueWord": "Flight"
+      "cueWord": "Flight",
+      "studioOnly": true
     },
     {
       "id": "tw-17",
@@ -1014,7 +1015,7 @@ window.SLOT_AND_ROLL_DATA = {
           "name": "5th Position Back Rock → Side Step",
           "isBasic": true,
           "cueWord": "Settle",
-          "mechanicCue": "Settle snugly into a 5th-position back rock in place (&1 / 5&), then step cleanly out to the side on the exit beat.",
+          "mechanicCue": "Settle snugly into a 5th-position back rock in place (3& / 5&), then step cleanly out to the side on the exit beat.",
           "applicationTip": "The foundational Swinging feel—use in anchors or resets to gather energy before opening."
         },
         {
