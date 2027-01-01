@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Slot &amp; Roll — West Coast Swing Dice Game | Fleur de Dance</title>
-  <link rel="stylesheet" href="styles.css?v=1.1.3" />
+  <link rel="stylesheet" href="styles.css?v=1.2.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -28,6 +28,10 @@
               Studio View <span class="seg-meta">Full</span>
             </button>
           </div>
+
+          <button type="button" class="btn btn-theme studio-only-ctrl" id="studioGuideToggleBtn" title="Show or hide Studio Objective &amp; How-To Guide" aria-expanded="true">
+            <span class="btn-icon">?</span> <span>Guide</span>
+          </button>
 
           <button type="button" class="btn btn-theme" id="darkModeBtn" title="Toggle warm dark lounge theme (Shortcut: D)">
             <span class="btn-icon" id="darkModeIcon">&#x263E;</span> <span id="darkModeLabel">Dark Mode</span>
@@ -60,6 +64,10 @@
     <main class="simple-main" id="simpleMain" aria-label="Guided Simple View">
       <!-- 4-Step Guided Progress Bar + Dance All 4 (hidden on Role Start Gate) -->
       <div class="simple-top-row" id="simpleTopRow">
+        <div class="simple-goal-banner" aria-label="Practice Objective">
+          <span class="simple-goal-tag">🎯 Goal</span>
+          <span>Practice each connected move one at a time, then chain all 4 seamlessly to the 92 BPM mix.</span>
+        </div>
         <nav class="simple-stepper" id="simpleStepper" aria-label="4-Move Dance Steps">
           <!-- Populated dynamically by app.js -->
         </nav>
@@ -200,6 +208,31 @@
 
     <!-- STUDIO FULL VIEW (Complete Teaching, Phrasing & Game Night Toolkit) -->
     <main class="main-content" id="studioMain">
+      <!-- Collapsible Studio Mode Description & Objective Card (auto-hidden in Projector Mode) -->
+      <section class="studio-guide-card" id="studioGuideCard" aria-label="Studio Mode Description and Objective">
+        <div class="studio-guide-top">
+          <div class="studio-guide-title-wrap">
+            <span class="studio-guide-badge" id="studioGuideBadge">STUDIO VIEW · SOCIAL FLOOR (2 DICE)</span>
+            <h2 class="studio-guide-title" id="studioGuideTitle">Modular WCS Sequences — Mostly Groove, Occasional Fireworks</h2>
+          </div>
+          <div class="studio-guide-actions">
+            <button type="button" class="btn btn-sm btn-ghost" id="studioGuideToPlayTabBtn">Play Formats</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="studioGuideHideBtn" title="Hide guide card">Hide</button>
+          </div>
+        </div>
+        <p class="studio-guide-desc" id="studioGuideDesc"></p>
+        <div class="studio-guide-grid">
+          <div class="studio-guide-box">
+            <span class="studio-guide-lbl">🎯 Your Objective</span>
+            <p id="studioGuideObjective"></p>
+          </div>
+          <div class="studio-guide-box steps">
+            <span class="studio-guide-lbl">👣 Quick Start</span>
+            <ol id="studioGuideSteps"></ol>
+          </div>
+        </div>
+      </section>
+
       <!-- Unified Studio Roll & Modifier Bar -->
       <section class="studio-toolbar" aria-label="Sequence Controls">
         <div class="studio-toolbar-primary">
@@ -677,7 +710,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="moves-data.js?v=1.1.3"></script>
-  <script src="app.js?v=1.1.3"></script>
+  <script src="moves-data.js?v=1.2.0"></script>
+  <script src="app.js?v=1.2.0"></script>
 </body>
 </html>
