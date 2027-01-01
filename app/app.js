@@ -12,6 +12,32 @@
   const STORAGE_DARK_KEY = "slotAndRoll_darkMode_v1";
   const STORAGE_VIEW_KEY = "slotAndRoll_view_v1";
   const STORAGE_ROLE_KEY = "slotAndRoll_simpleRole_v1";
+  const STORAGE_GUIDE_KEY = "slotAndRoll_studioGuide_v1";
+
+  const STUDIO_GUIDE_COPY = {
+    starter1d6: {
+      badge: "STUDIO VIEW · FOUNDATIONS (1 DIE)",
+      title: "Roll 4 Connected West Coast Swing Basics That Always Loop",
+      desc: "Every pattern starts and ends in Open L-to-R Anchor—so Slot 1 (Setup) → Slot 2 (Redirect) → Slot 3 (Accent) → Slot 4 (Reset) flows seamlessly into a repeatable dance loop.",
+      objective: "Roll a 4-move combo, dance it cleanly to the 92 BPM mix, then lock 3 favorite slots and re-roll just 1 slot to drill smooth transitions.",
+      steps: [
+        "Tap <strong>Roll 4-Slot Sequence</strong> and pick <strong>Lead</strong>, <strong>Follow</strong>, or <strong>Both</strong> cues below.",
+        "Open <strong>92 BPM Music</strong> and chain all 4 moves back-to-back without stopping.",
+        "Turn on <strong>24 / 32 Phrase Lock</strong> or add <strong>+ Triple</strong> / <strong>+ Twist</strong> for an extra studio layer."
+      ]
+    },
+    mozart2d6: {
+      badge: "STUDIO VIEW · SOCIAL FLOOR (2 DICE BELL CURVE)",
+      title: "Modular WCS Sequences — Mostly Groove, Occasional Fireworks",
+      desc: "Rolling 2 dice naturally favors grounded core patterns (6–8) with musical tweaks (4–5, 9–10) and upright, feet-on-floor wildcards (2–3, 11–12)—all locked to an Open L-to-R Anchor.",
+      objective: "Chain all 4 slots into one musical social-floor phrase—land cleanly on 24 or 32 beats using Phrase Lock or the Finish 32 extension tips.",
+      steps: [
+        "Tap <strong>Roll 4-Slot Sequence</strong> and open <strong>92 BPM Music</strong> right on the board.",
+        "Tap any slot’s lock icon to keep it steady while re-rolling transitions around it.",
+        "For Game Night or classes, draw <strong>+ Twist</strong> and switch to <strong>Projector</strong> mode."
+      ]
+    }
+  };
 
   const DEFAULT_DATA = window.SLOT_AND_ROLL_DATA;
 
@@ -114,6 +140,7 @@
     darkMode: safeStorageGet(STORAGE_DARK_KEY) === "1",
     projectorMode: false,
     studioCueMode: "compact", // "compact" | "lead" | "follow" | "both"
+    studioGuideOpen: safeStorageGet(STORAGE_GUIDE_KEY) !== "0",
     studioMusicOpen: false,
     studioKeyOpen: false,
     studioActiveTab: null, // null = collapsed | "lookup" | "triples" | "studio-tools" | "saved-editor" | "guide"
@@ -327,6 +354,13 @@
   const extArrowEl = document.getElementById("extArrow");
   const studioDrawerSectionEl = document.getElementById("studioDrawerSection");
   const collapseDrawerBtnEl = document.getElementById("collapseDrawerBtn");
+  const studioGuideCardEl = document.getElementById("studioGuideCard");
+  const studioGuideToggleBtnEl = document.getElementById("studioGuideToggleBtn");
+  const studioGuideBadgeEl = document.getElementById("studioGuideBadge");
+  const studioGuideTitleEl = document.getElementById("studioGuideTitle");
+  const studioGuideDescEl = document.getElementById("studioGuideDesc");
+  const studioGuideObjectiveEl = document.getElementById("studioGuideObjective");
+  const studioGuideStepsEl = document.getElementById("studioGuideSteps");
   const studioMusicDrawerEl = document.getElementById("studioMusicDrawer");
   const studioMusicToggleBtnEl = document.getElementById("studioMusicToggleBtn");
   const wcsKeyDrawerEl = document.getElementById("wcsKeyDrawer");
@@ -368,7 +402,25 @@
     syncYouTubeEmbeds();
   }
 
+  function renderStudioGuide() {
+    if (!studioGuideCardEl) return;
+    const copy = STUDIO_GUIDE_COPY[state.mode] || STUDIO_GUIDE_COPY.mozart2d6;
+    studioGuideCardEl.classList.toggle("hidden", !state.studioGuideOpen);
+    if (studioGuideToggleBtnEl) {
+      studioGuideToggleBtnEl.classList.toggle("active", state.studioGuideOpen);
+      studioGuideToggleBtnEl.setAttribute("aria-expanded", String(state.studioGuideOpen));
+    }
+    if (studioGuideBadgeEl) studioGuideBadgeEl.textContent = copy.badge;
+    if (studioGuideTitleEl) studioGuideTitleEl.textContent = copy.title;
+    if (studioGuideDescEl) studioGuideDescEl.textContent = copy.desc;
+    if (studioGuideObjectiveEl) studioGuideObjectiveEl.textContent = copy.objective;
+    if (studioGuideStepsEl) {
+      studioGuideStepsEl.innerHTML = copy.steps.map((s) => `<li>${s}</li>`).join("");
+    }
+  }
+
   function renderStudioControls() {
+    renderStudioGuide();
     // Card detail mode pills
     document.querySelectorAll("[data-studio-cue-mode]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.studioCueMode === state.studioCueMode);
@@ -1916,6 +1968,36 @@
     renderAll();
     showToast("Restored Fleur de Dance studio defaults");
   });
+
+  // Studio Guide toggle & shortcuts
+  if (studioGuideToggleBtnEl) {
+    studioGuideToggleBtnEl.addEventListener("click", () => {
+      state.studioGuideOpen = !state.studioGuideOpen;
+      safeStorageSet(STORAGE_GUIDE_KEY, state.studioGuideOpen ? "1" : "0");
+      renderStudioControls();
+    });
+  }
+  const studioGuideHideBtnEl = document.getElementById("studioGuideHideBtn");
+  if (studioGuideHideBtnEl) {
+    studioGuideHideBtnEl.addEventListener("click", () => {
+      state.studioGuideOpen = false;
+      safeStorageSet(STORAGE_GUIDE_KEY, "0");
+      renderStudioControls();
+    });
+  }
+  const studioGuideToPlayTabBtnEl = document.getElementById("studioGuideToPlayTabBtn");
+  if (studioGuideToPlayTabBtnEl) {
+    studioGuideToPlayTabBtnEl.addEventListener("click", () => {
+      state.studioActiveTab = "guide";
+      renderStudioControls();
+      if (studioDrawerSectionEl) {
+        window.scrollTo({
+          top: Math.max(0, studioDrawerSectionEl.getBoundingClientRect().top + window.scrollY - 12),
+          behavior: "smooth"
+        });
+      }
+    });
+  }
 
   // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
