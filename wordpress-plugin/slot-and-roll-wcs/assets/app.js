@@ -1,25 +1,40 @@
-/*
- * Slot & Roll — Interactive App Engine
- * Works offline with safe localStorage persistence, 92 BPM YouTube mix integration,
- * 1d6 / 2d6 bell-curve rolling, 24 / 32 Phrase Lock, and Studio Projector Mode.
- */
+/* ==========================================================================
+   SLOT & ROLL — AAA Obsidian & Gold WCS Dice Atelier Engine (v2.0.0)
+   Fleur de Dance • Unified 1-by-1 Spotlight & 4-Slot Board • Tactile Audio
+   ========================================================================== */
 
 (function () {
-  "use strict";
-
-  const STORAGE_CUSTOM_KEY = "slotAndRoll_customDeck_v1";
-  const STORAGE_SAVED_KEY = "slotAndRoll_savedCombos_v1";
-  const STORAGE_DARK_KEY = "slotAndRoll_darkMode_v1";
-  const STORAGE_VIEW_KEY = "slotAndRoll_view_v1";
-  const STORAGE_ROLE_KEY = "slotAndRoll_simpleRole_v1";
+  'use strict';
 
   const DEFAULT_DATA = window.SLOT_AND_ROLL_DATA;
+  const AUDIO = window.SR_AUDIO;
 
-  function deepClone(obj) {
+  const STORAGE_STATE_KEY = 'slotAndRoll_atelier_v2';
+  const STORAGE_CUSTOM_KEY = 'slotAndRoll_customDeck_v1';
+  const STORAGE_SAVED_KEY = 'slotAndRoll_savedCombos_v1';
+
+  const FDD_MIX_URL = 'https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es';
+  const FDD_MIX_EMBED_URL = 'https://www.youtube.com/embed/VbMob1-aJgs?rel=0';
+
+  const SLOT_COLORS = {
+    setup: 'var(--slot-setup)',
+    redirect: 'var(--slot-redirect)',
+    accent: 'var(--slot-accent)',
+    reset: 'var(--slot-reset)'
+  };
+
+  const SPOTLIGHT_LABELS = {
+    setup: { short: '1. Setup', desc: 'Establish the slot and clean Open L-to-R connection.' },
+    redirect: { short: '2. Redirect', desc: 'Guide a smooth turn, pass, or whip down the lane.' },
+    accent: { short: '3. Accent', desc: 'Add musical texture, timing play, or a crisp pause.' },
+    reset: { short: '4. Reset', desc: 'Breathe and resolve to neutral Open L-to-R Anchor.' }
+  };
+
+  function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function safeStorageGet(key) {
+  function safeGet(key) {
     try {
       return localStorage.getItem(key);
     } catch (_) {
@@ -27,157 +42,193 @@
     }
   }
 
-  function safeStorageSet(key, val) {
+  function safeSet(key, val) {
     try {
       localStorage.setItem(key, val);
-      return true;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) {}
   }
 
-  function safeStorageRemove(key) {
+  function safeRemove(key) {
     try {
       localStorage.removeItem(key);
-      return true;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) {}
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function normalizeDeckData(parsed) {
-    if (!parsed || typeof parsed !== "object" || !parsed.mozart2d6 || !parsed.starter1d6 || !Array.isArray(parsed.slots)) {
+    if (!parsed || typeof parsed !== 'object' || !parsed.mozart2d6 || !parsed.starter1d6 || !Array.isArray(parsed.slots)) {
       return null;
     }
-    if (!parsed.bellCurve2d6) {
-      parsed.bellCurve2d6 = deepClone(DEFAULT_DATA.bellCurve2d6);
-    }
-    if (!Array.isArray(parsed.tripleFamilies)) {
-      parsed.tripleFamilies = deepClone(DEFAULT_DATA.tripleFamilies);
-    }
-    if (!parsed.phraseExtensions) {
-      parsed.phraseExtensions = deepClone(DEFAULT_DATA.phraseExtensions);
-    }
-    if (!Array.isArray(parsed.twistCards)) {
-      parsed.twistCards = [];
-    }
-    const existingTwistIds = new Set(parsed.twistCards.map((t) => t.id));
-    (DEFAULT_DATA.twistCards || []).forEach((dt) => {
-      if (!existingTwistIds.has(dt.id)) {
-        parsed.twistCards.push(deepClone(dt));
-      }
-    });
+    if (!parsed.bellCurve2d6) parsed.bellCurve2d6 = clone(DEFAULT_DATA.bellCurve2d6);
+    if (!Array.isArray(parsed.tripleFamilies)) parsed.tripleFamilies = clone(DEFAULT_DATA.tripleFamilies);
+    if (!parsed.phraseExtensions) parsed.phraseExtensions = clone(DEFAULT_DATA.phraseExtensions);
+    if (!Array.isArray(parsed.twistCards)) parsed.twistCards = clone(DEFAULT_DATA.twistCards);
     return parsed;
   }
 
-  function loadDeckData() {
-    try {
-      const raw = safeStorageGet(STORAGE_CUSTOM_KEY);
-      if (raw) {
-        const normalized = normalizeDeckData(JSON.parse(raw));
-        if (normalized) {
-          return { data: normalized, isCustom: true };
-        }
-      }
-    } catch (_) {
-      // Ignore storage/parse errors and fall back to studio default
+  function loadDeck() {
+    const raw = safeGet(STORAGE_CUSTOM_KEY);
+    if (raw) {
+      try {
+        const clean = normalizeDeckData(JSON.parse(raw));
+        if (clean) return { data: clean, isCustom: true };
+      } catch (_) {}
     }
-    return { data: deepClone(DEFAULT_DATA), isCustom: false };
+    return { data: clone(DEFAULT_DATA), isCustom: false };
   }
 
-  const loaded = loadDeckData();
-  let deck = loaded.data;
-  let isCustomDeck = loaded.isCustom;
+  const loadedDeck = loadDeck();
+  let deck = loadedDeck.data;
+  let isCustomDeck = loadedDeck.isCustom;
 
-  const urlViewParam = new URLSearchParams(window.location.search).get("view");
-  const savedView = safeStorageGet(STORAGE_VIEW_KEY);
-  const initialView =
-    urlViewParam === "studio" || urlViewParam === "simple"
-      ? urlViewParam
-      : savedView === "studio"
-        ? "studio"
-        : "simple";
-  const initialMode = initialView === "simple" ? "starter1d6" : "mozart2d6";
-  const savedRole = safeStorageGet(STORAGE_ROLE_KEY);
-  const hasSavedRole = savedRole === "lead" || savedRole === "follow" || savedRole === "both";
-
-  const state = {
-    view: initialView, // "simple" | "studio"
-    simpleStep: 0, // 0..3 = Slots 1..4, 4 = Dance All 4 Payoff
-    simpleRole: hasSavedRole ? savedRole : "follow", // "lead" | "follow" | "both"
-    simpleRoleChosen: hasSavedRole,
-    simpleMoreOpen: false,
-    simpleMusicOpen: false,
-    simpleTripleOpen: false,
-    mode: initialMode, // "mozart2d6" | "starter1d6"
+  const DEFAULT_STATE = {
+    theme: 'dark',
+    welcomeSeen: false,
+    soundEnabled: true,
+    lens: 'spotlight', // 'spotlight' | 'board'
+    spotlightStep: 0, // 0..3 = Slots 1..4, 4 = Dance All 4
+    role: 'follow', // 'lead' | 'follow' | 'both'
+    cueMode: 'follow', // 'compact' | 'lead' | 'follow' | 'both'
+    mode: 'starter1d6', // 'starter1d6' | 'mozart2d6'
     phraseLock: false,
-    darkMode: safeStorageGet(STORAGE_DARK_KEY) === "1",
-    projectorMode: false,
-    studioCueMode: "compact", // "compact" | "lead" | "follow" | "both"
-    studioMusicOpen: false,
-    studioKeyOpen: false,
-    studioActiveTab: null, // null = collapsed | "lookup" | "triples" | "studio-tools" | "saved-editor" | "guide"
-    showPhraseExt: false,
-    rolls:
-      initialMode === "starter1d6"
-        ? {
-            setup: { dice: [2], total: 2 },
-            redirect: { dice: [1], total: 1 },
-            accent: { dice: [2], total: 2 },
-            reset: { dice: [1], total: 1 }
-          }
-        : {
-            setup: { dice: [3, 4], total: 7 },
-            redirect: { dice: [4, 2], total: 6 },
-            accent: { dice: [3, 4], total: 7 },
-            reset: { dice: [2, 4], total: 6 }
-          },
-    locked: {
-      setup: false,
-      redirect: false,
-      accent: false,
-      reset: false
+    rolls: {
+      setup: { dice: [2], total: 2 },
+      redirect: { dice: [1], total: 1 },
+      accent: { dice: [2], total: 2 },
+      reset: { dice: [1], total: 1 }
     },
-    activeTwist: null,
-    twistFilter: "all", // "all" | category name
+    locked: { setup: false, redirect: false, accent: false, reset: false },
     activeTriple: null, // { familyId, roll }
-    tripleFilter: "all", // "all" | "swinging" | "springing" | "driving"
-    savedCombos: loadSavedCombos(),
+    tripleFilter: 'all',
+    activeTwist: null,
+    twistFilter: 'all',
     roundsDone: 0
   };
 
+  function loadState() {
+    const raw = safeGet(STORAGE_STATE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const merged = Object.assign(clone(DEFAULT_STATE), parsed);
+          merged.theme = merged.theme === 'light' ? 'light' : 'dark';
+          merged.lens = merged.lens === 'board' ? 'board' : 'spotlight';
+          merged.mode = merged.mode === 'mozart2d6' ? 'mozart2d6' : 'starter1d6';
+          if (!['lead', 'follow', 'both'].includes(merged.role)) merged.role = 'follow';
+          if (!['compact', 'lead', 'follow', 'both'].includes(merged.cueMode)) merged.cueMode = merged.role;
+          return merged;
+        }
+      } catch (_) {}
+    }
+    return clone(DEFAULT_STATE);
+  }
+
+  let state = loadState();
+  let savedCombos = loadSavedCombos();
+  let welcomeRoleChoice = state.role;
+  let welcomeModeChoice = state.mode;
+  let activePopover = null; // 'mode' | 'music' | 'finish32' | null
+  let activeDrawerTab = 'lookup';
+  let activeLookupSlot = 'setup';
+  let projectorMode = false;
+  let ytLoaded = false;
+  let undoStack = [];
+  let toastTimer = null;
+
+  // Wall-clock Game Night Round Timer
+  let timerDefaultSec = 120;
+  let timerRemaining = 120;
+  let timerEndAt = null;
+  let timerInterval = null;
+
+  function saveState() {
+    safeSet(STORAGE_STATE_KEY, JSON.stringify(state));
+  }
+
   function loadSavedCombos() {
+    const raw = safeGet(STORAGE_SAVED_KEY);
+    if (!raw) return [];
     try {
-      const raw = safeStorageGet(STORAGE_SAVED_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
     } catch (_) {
       return [];
     }
   }
 
-  function persistSavedCombos() {
-    safeStorageSet(STORAGE_SAVED_KEY, JSON.stringify(state.savedCombos));
+  function saveCombos() {
+    safeSet(STORAGE_SAVED_KEY, JSON.stringify(savedCombos));
   }
 
-  // ---------- Dice Helpers ----------
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ------------------------------------------------------------------------
+     UNDO HISTORY STACK (20 Snapshots)
+     ------------------------------------------------------------------------ */
+  function pushUndo() {
+    undoStack.push(
+      clone({
+        mode: state.mode,
+        rolls: state.rolls,
+        locked: state.locked,
+        activeTriple: state.activeTriple,
+        activeTwist: state.activeTwist,
+        spotlightStep: state.spotlightStep
+      })
+    );
+    if (undoStack.length > 20) undoStack.shift();
+    updateUndoBtn();
+  }
+
+  function undoLast() {
+    if (!undoStack.length) return;
+    const prev = undoStack.pop();
+    Object.assign(state, prev);
+    saveState();
+    AUDIO.cardFlip();
+    showToast('Restored previous roll.');
+    renderAll();
+  }
+
+  function updateUndoBtn() {
+    const btn = document.getElementById('undoBtn');
+    if (btn) btn.disabled = undoStack.length === 0;
+  }
+
+  /* ------------------------------------------------------------------------
+     DICE & MOVE HELPERS
+     ------------------------------------------------------------------------ */
   function rollD6() {
     return Math.floor(Math.random() * 6) + 1;
   }
 
   function rollForMode(mode) {
-    if (mode === "starter1d6") {
-      const d1 = rollD6();
-      return { dice: [d1], total: d1 };
+    if (mode === 'starter1d6') {
+      const d = rollD6();
+      return { dice: [d], total: d };
     }
-    const d1 = rollD6();
-    const d2 = rollD6();
-    return { dice: [d1, d2], total: d1 + d2 };
+    const a = rollD6();
+    const b = rollD6();
+    return { dice: [a, b], total: a + b };
   }
 
   function dicePairForTotal(mode, total) {
-    if (mode === "starter1d6") {
-      return [total];
-    }
+    if (mode === 'starter1d6') return [total];
     const pairs = [];
     for (let a = 1; a <= 6; a++) {
       const b = total - a;
@@ -187,12 +238,30 @@
   }
 
   function getMove(slotId, rollTotal, mode = state.mode) {
-    const list = deck[mode][slotId] || [];
+    const list = deck[mode]?.[slotId] || [];
     return list.find((m) => m.roll === rollTotal) || list[0];
   }
 
-  function renderDieSVG(value) {
-    const pipPositions = {
+  function getTotalBeats() {
+    return deck.slots.reduce((sum, s) => sum + (getMove(s.id, state.rolls[s.id].total)?.beats || 6), 0);
+  }
+
+  function getTripleFamily(id) {
+    return (deck.tripleFamilies || []).find((f) => f.id === id) || null;
+  }
+
+  function roleLabel(r) {
+    if (r === 'lead') return 'Leading';
+    if (r === 'both') return 'Both Roles';
+    return 'Following';
+  }
+
+  function modeShortLabel(m) {
+    return m === 'mozart2d6' ? 'Social Floor (2 Dice)' : 'Foundations (1 Die)';
+  }
+
+  function renderDieSVG(value, large = false) {
+    const pipsMap = {
       1: [[18, 18]],
       2: [[10, 10], [26, 26]],
       3: [[10, 10], [18, 18], [26, 26]],
@@ -200,43 +269,34 @@
       5: [[10, 10], [26, 10], [18, 18], [10, 26], [26, 26]],
       6: [[10, 9], [26, 9], [10, 18], [26, 18], [10, 27], [26, 27]]
     };
-    const pips = (pipPositions[value] || pipPositions[1])
-      .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.1" fill="#2A2024"/>`)
-      .join("");
-    return `<svg class="die-svg" viewBox="0 0 36 36" aria-label="Die showing ${value}">
-      <rect x="1.5" y="1.5" width="33" height="33" rx="6.5" fill="#FFFDF8" stroke="#B08A3E" stroke-width="2"/>
+    const pips = (pipsMap[value] || pipsMap[1])
+      .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="2.9" fill="#181512"/>`)
+      .join('');
+    return `<svg class="die-svg ${large ? 'large' : ''}" viewBox="0 0 36 36" aria-label="Die showing ${value}">
+      <rect x="1.5" y="1.5" width="33" height="33" rx="7" fill="#f7efe1" stroke="#d9b465" stroke-width="2"/>
       ${pips}
     </svg>`;
   }
 
-  function tierLabel(tier) {
-    if (tier === "core") return "Core";
-    if (tier === "tweak") return "Tweak";
-    return "Wildcard";
-  }
-
-  // ---------- Rolling Engine (with Optional 24 / 32 Phrase Lock) ----------
-  function getCurrentTotalBeats() {
-    return deck.slots.reduce((sum, s) => sum + getMove(s.id, state.rolls[s.id].total).beats, 0);
-  }
-
-  function rollAllSlots() {
+  /* ------------------------------------------------------------------------
+     ROLLING ENGINE (WITH 24/32 PHRASE LOCK)
+     ------------------------------------------------------------------------ */
+  function rollAllSlots(opts = {}) {
     const slotIds = deck.slots.map((s) => s.id);
     const unlockedIds = slotIds.filter((id) => !state.locked[id]);
-    if (unlockedIds.length === 0) {
-      showToast("All 4 slots are locked — unlock a slot to re-roll!");
+    if (!unlockedIds.length) {
+      showToast('All 4 slots are locked — unlock a slot to re-roll.');
       return;
     }
+
+    if (!opts.skipUndo) pushUndo();
 
     if (!state.phraseLock) {
       unlockedIds.forEach((id) => {
         state.rolls[id] = rollForMode(state.mode);
       });
     } else {
-      // 24 / 32 Phrase Lock: accept the first natural 24-beat (3x8) or 32-beat (4x8) roll
-      // so the natural Mozart 2d6 bell curve is preserved instead of forcing Slot 1 Wildcards.
       let found = null;
-
       for (let attempt = 0; attempt < 240; attempt++) {
         const trial = {};
         let sum = 0;
@@ -250,1058 +310,146 @@
           break;
         }
       }
-
       if (found) {
         slotIds.forEach((id) => {
           state.rolls[id] = found[id];
         });
       } else {
-        // Fallback: roll normally and explain the extension hint
         unlockedIds.forEach((id) => {
           state.rolls[id] = rollForMode(state.mode);
         });
-        showToast("Current locks can't sum to 24 or 32 — see phrasing hint!");
+        showToast('Current locks cannot sum to 24 or 32 — check Finish 32 tips.');
       }
     }
 
-    renderAll(unlockedIds);
+    if (opts.resetStep) state.spotlightStep = 0;
+    saveState();
+    if (!opts.silent) {
+      AUDIO.diceRoll(state.mode === 'mozart2d6' ? 5 : 4);
+    }
+    renderAll();
   }
 
   function rollSingleSlot(slotId) {
-    if (state.locked[slotId]) {
-      state.locked[slotId] = false;
-    }
-    const prevTotal = state.rolls[slotId] ? state.rolls[slotId].total : null;
+    pushUndo();
+    state.locked[slotId] = false;
+    const prev = state.rolls[slotId]?.total;
     let next = rollForMode(state.mode);
-    for (let tries = 0; tries < 12 && next.total === prevTotal; tries++) {
+    for (let i = 0; i < 12 && next.total === prev; i++) {
       next = rollForMode(state.mode);
     }
-    if (next.total === prevTotal) {
-      const nextTotal =
-        state.mode === "starter1d6"
-          ? (prevTotal % 6) + 1
-          : prevTotal === 12
-            ? 2
-            : prevTotal + 1;
-      next = { dice: dicePairForTotal(state.mode, nextTotal), total: nextTotal };
+    if (next.total === prev) {
+      const alt = state.mode === 'starter1d6' ? (prev % 6) + 1 : prev === 12 ? 2 : prev + 1;
+      next = { dice: dicePairForTotal(state.mode, alt), total: alt };
     }
     state.rolls[slotId] = next;
-    renderAll([slotId]);
+    saveState();
+    AUDIO.diceRoll(2);
+    renderAll();
   }
 
-  function toggleLock(slotId) {
+  function toggleSlotLock(slotId) {
     state.locked[slotId] = !state.locked[slotId];
+    saveState();
+    AUDIO.lockToggle(state.locked[slotId]);
     renderAll();
   }
 
   function selectManualMove(slotId, rollTotal) {
-    state.rolls[slotId] = {
-      dice: dicePairForTotal(state.mode, rollTotal),
-      total: rollTotal
-    };
-    renderAll([slotId]);
+    pushUndo();
+    state.rolls[slotId] = { dice: dicePairForTotal(state.mode, rollTotal), total: rollTotal };
+    saveState();
+    AUDIO.cardFlip();
     showToast(`Loaded ${getMove(slotId, rollTotal).name}`);
+    renderAll();
   }
 
   function switchMode(newMode) {
     if (state.mode === newMode) return;
+    pushUndo();
     state.mode = newMode;
-    deck.slots.forEach((s) => {
-      state.locked[s.id] = false;
-    });
-    rollAllSlots();
-    showToast(newMode === "mozart2d6" ? "Switched to Social Floor (2 Dice) Mode" : "Switched to Foundations (1 Die) Mode");
+    deck.slots.forEach((s) => (state.locked[s.id] = false));
+    rollAllSlots({ skipUndo: true });
+    showToast(`Switched to ${modeShortLabel(newMode)}`);
   }
 
-  // ---------- Rendering ----------
-  const sequenceGridEl = document.getElementById("sequenceGrid");
-  const phrasingReadoutEl = document.getElementById("phrasingReadout");
-  const beatEquationEl = document.getElementById("beatEquation");
-  const phraseHintEl = document.getElementById("phraseHint");
-  const phraseExtPanelEl = document.getElementById("phraseExtPanel");
-  const phraseExtKickerEl = document.getElementById("phraseExtKicker");
-  const phraseExtSubEl = document.getElementById("phraseExtSub");
-  const phraseExtGridEl = document.getElementById("phraseExtGrid");
-  const toggleExtBtnEl = document.getElementById("toggleExtBtn");
-  const extBtnLabelEl = document.getElementById("extBtnLabel");
-  const extArrowEl = document.getElementById("extArrow");
-  const studioDrawerSectionEl = document.getElementById("studioDrawerSection");
-  const collapseDrawerBtnEl = document.getElementById("collapseDrawerBtn");
-  const studioMusicDrawerEl = document.getElementById("studioMusicDrawer");
-  const studioMusicToggleBtnEl = document.getElementById("studioMusicToggleBtn");
-  const wcsKeyDrawerEl = document.getElementById("wcsKeyDrawer");
-  const toggleWcsKeyBtnEl = document.getElementById("toggleWcsKeyBtn");
-  const lookupTableEl = document.getElementById("lookupTable");
-  const lookupHeadingEl = document.getElementById("lookupHeading");
-  const bellCurveBoxEl = document.getElementById("bellCurveBox");
-  const bellBarsEl = document.getElementById("bellBars");
-  const tierLegendEl = document.getElementById("tierLegend");
-  const unlockAllBtn = document.getElementById("unlockAllBtn");
-  const projModeBadge = document.getElementById("projModeBadge");
-
-  function getTripleFamilyObj(familyId) {
-    return (deck.tripleFamilies || []).find((f) => f.id === familyId) || null;
-  }
-
-  function renderAll(animatedSlotIds = []) {
-    document.body.classList.toggle("simple-view", state.view === "simple");
-    document.getElementById("viewSimpleBtn").classList.toggle("active", state.view === "simple");
-    document.getElementById("viewStudioBtn").classList.toggle("active", state.view === "studio");
-
-    document.getElementById("modeStarterBtn").classList.toggle("active", state.mode === "starter1d6");
-    document.getElementById("modeMozartBtn").classList.toggle("active", state.mode === "mozart2d6");
-    projModeBadge.textContent = state.mode === "mozart2d6" ? "Social Floor (2 Dice)" : "Foundations (1 Die)";
-
-    const anyLocked = Object.values(state.locked).some(Boolean);
-    unlockAllBtn.disabled = !anyLocked;
-
-    renderSimpleView(animatedSlotIds);
-    renderSequenceCards(animatedSlotIds);
-    renderStudioControls();
-    renderPhrasing();
-    renderBellCurve();
-    renderLookupTable();
-    renderTriplesTab();
-    renderTripleBanner();
-    renderSavedCombos();
-    updateCustomStatusBadge();
-    syncYouTubeEmbeds();
-  }
-
-  function renderStudioControls() {
-    // Card detail mode pills
-    document.querySelectorAll("[data-studio-cue-mode]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.studioCueMode === state.studioCueMode);
-    });
-
-    // WCS Key drawer
-    wcsKeyDrawerEl.classList.toggle("hidden", !state.studioKeyOpen);
-    toggleWcsKeyBtnEl.classList.toggle("active", state.studioKeyOpen);
-    toggleWcsKeyBtnEl.setAttribute("aria-expanded", String(state.studioKeyOpen));
-
-    // Direct Studio Music drawer
-    studioMusicDrawerEl.classList.toggle("hidden", !state.studioMusicOpen);
-    studioMusicToggleBtnEl.classList.toggle("active-mod", state.studioMusicOpen);
-    studioMusicToggleBtnEl.innerHTML = state.studioMusicOpen
-      ? "&#x266B; Hide Music"
-      : "&#x266B; 92 BPM Music";
-
-    // Collapsible Studio Tools & Reference Drawer
-    const isOpen = Boolean(state.studioActiveTab);
-    studioDrawerSectionEl.classList.toggle("collapsed-drawer", !isOpen);
-    collapseDrawerBtnEl.classList.toggle("hidden", !isOpen);
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      const active = b.dataset.tab === state.studioActiveTab;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", String(active));
-    });
-    document.querySelectorAll(".tab-panel").forEach((p) => {
-      p.classList.toggle("active", isOpen && p.id === `tab-${state.studioActiveTab}`);
-    });
-    syncYouTubeEmbeds();
-    notifyParentHeight();
-  }
-
-  // ---------- Simple Guided View Renderer ----------
-  const simpleTopRowEl = document.getElementById("simpleTopRow");
-  const simpleStepperEl = document.getElementById("simpleStepper");
-  const simpleCurrentRoleLblEl = document.getElementById("simpleCurrentRoleLbl");
-  const simpleStageEl = document.getElementById("simpleStage");
-  const simpleMoreWrapEl = document.getElementById("simpleMoreWrap");
-  const simpleMoreToggleEl = document.getElementById("simpleMoreToggle");
-  const simpleMoreArrowEl = document.getElementById("simpleMoreArrow");
-  const simpleMoreDrawerEl = document.getElementById("simpleMoreDrawer");
-  const simpleTwistCardEl = document.getElementById("simpleTwistCard");
-  const simpleTwCategoryEl = document.getElementById("simpleTwCategory");
-  const simpleTwTitleEl = document.getElementById("simpleTwTitle");
-  const simpleTwPromptEl = document.getElementById("simpleTwPrompt");
-  const simpleTripleCardEl = document.getElementById("simpleTripleCard");
-  const simpleTfResultEl = document.getElementById("simpleTfResult");
-  const simpleTfDieEl = document.getElementById("simpleTfDie");
-  const simpleTfPillEl = document.getElementById("simpleTfPill");
-  const simpleTfBasicEl = document.getElementById("simpleTfBasic");
-  const simpleTfNameEl = document.getElementById("simpleTfName");
-  const simpleTfCueEl = document.getElementById("simpleTfCue");
-  const simpleTfTipEl = document.getElementById("simpleTfTip");
-
-  const SIMPLE_LABELS = {
-    setup: { short: "Start", title: "Start the Dance", explain: "Connect left-to-right hands and feel the lane." },
-    redirect: { short: "Turn & Travel", title: "Turn & Travel", explain: "Guide a smooth turn or pass down the lane." },
-    accent: { short: "Play & Pause", title: "Musical Moment", explain: "Add a playful pause, rhythm, or change of feel." },
-    reset: { short: "Finish", title: "Come Back Home", explain: "Breathe and return to an easy neutral connection." }
-  };
-
-  function roleLabel(role) {
-    if (role === "lead") return "Leading";
-    if (role === "follow") return "Following";
-    return "Both Roles";
-  }
-
-  function setExperienceView(viewName, silent = false) {
-    state.view = viewName;
-    safeStorageSet(STORAGE_VIEW_KEY, viewName);
-    if (viewName === "simple") {
-      state.simpleStep = 0;
-      deck.slots.forEach((s) => {
-        state.locked[s.id] = false;
-      });
-      if (state.mode !== "starter1d6") {
-        state.mode = "starter1d6";
-        deck.slots.forEach((s) => {
-          state.rolls[s.id] = rollForMode("starter1d6");
-        });
-      }
-    }
-    renderAll();
-    if (!silent) {
-      showToast(
-        viewName === "simple"
-          ? "Simple View — one calm step at a time"
-          : "Studio View — full teaching, 1-die/2-dice & game-night toolkit"
-      );
-    }
-  }
-
-  function formatSimpleTwistText(text) {
-    return String(text || "")
-      .replace(/\bSlots 1–2\b/g, "Steps 1–2")
-      .replace(/\bSlots 3–4\b/g, "Steps 3–4")
-      .replace(/\bSlot 1\b/g, "Step 1")
-      .replace(/\bSlot 2\b/g, "Step 2")
-      .replace(/\bSlot 3\b/g, "Step 3")
-      .replace(/\bSlot 4\b/g, "Step 4")
-      .replace(/\b4-slot\b/gi, "4-move")
-      .replace(/\bfour slots\b/gi, "four steps");
-  }
-
-  function renderSimpleView(animatedSlotIds = []) {
-    // Sync role label & collapsible "More practice options" drawer
-    simpleCurrentRoleLblEl.textContent = roleLabel(state.simpleRole);
-    simpleMoreToggleEl.setAttribute("aria-expanded", String(state.simpleMoreOpen));
-    simpleMoreArrowEl.innerHTML = state.simpleMoreOpen ? "&#x25B4;" : "&#x25BE;";
-    simpleMoreDrawerEl.classList.toggle("hidden", !state.simpleMoreOpen);
-
-    // Sync music card & button label
-    const smCard = document.getElementById("simpleMusicCard");
-    const smBtn = document.getElementById("simpleMusicBtn");
-    if (smCard) smCard.classList.toggle("hidden", !state.simpleMusicOpen);
-    if (smBtn) {
-      smBtn.innerHTML = state.simpleMusicOpen
-        ? "&#x266B; Hide 92 BPM Music Player"
-        : "&#x266B; Open 92 BPM Music Player";
-    }
-
-    // STEP 0: Clean Role Start Gate (First-Time Visitor — One Calm Decision!)
-    if (!state.simpleRoleChosen) {
-      simpleTopRowEl.classList.add("hidden");
-      simpleMoreWrapEl.classList.add("hidden");
-      simpleTripleCardEl.classList.add("hidden");
-      simpleTwistCardEl.classList.add("hidden");
-      if (smCard) smCard.classList.add("hidden");
-
-      simpleStageEl.innerHTML = `
-        <article class="role-gate-card">
-          <div class="role-gate-kicker">GET STARTED &middot; 1 QUICK CHOICE</div>
-          <h2 class="role-gate-title">Which role are you dancing today?</h2>
-          <p class="role-gate-desc">We&rsquo;ll roll 4 connected moves that flow hand-to-hand, show you only <strong>your</strong> tip one step at a time, and finish by dancing them together to 92 BPM music.</p>
-          <div class="role-gate-choices">
-            <button type="button" class="role-gate-btn pulse-next" data-simple-role="lead">
-              <strong>I&rsquo;m Leading</strong>
-              <span>Show only Leader tips</span>
-            </button>
-            <button type="button" class="role-gate-btn pulse-next" data-simple-role="follow">
-              <strong>I&rsquo;m Following</strong>
-              <span>Show only Follower tips</span>
-            </button>
-          </div>
-          <button type="button" class="role-gate-both" data-simple-role="both">
-            Practicing with a partner on one screen? Show both roles
-          </button>
-        </article>
-      `;
-      notifyParentHeight();
-      return;
-    }
-
-    // Normal Guided Flow (Steps 1..4 + All 4 Music Payoff)
-    simpleTopRowEl.classList.remove("hidden");
-    simpleMoreWrapEl.classList.remove("hidden");
-
-    // 1. Clean, Never-Cut-Off Stepper Pills (Step 1..Step 4..All 4)
-    const stepPills = deck.slots
-      .map((slot, idx) => {
-        const isActive = state.simpleStep === idx;
-        const doneMark = state.simpleStep > idx ? "&#x2713; " : "";
-        const info = SIMPLE_LABELS[slot.id] || { short: slot.name };
-        return `
-          <button type="button" class="step-pill ${isActive ? "active" : ""}"
-                  style="--step-color:${slot.color};" data-simple-step="${idx}">
-            <span class="step-pill-num">${doneMark}Step ${slot.number}</span>
-            <span class="step-pill-name">${escapeHTML(info.short)}</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    const all4Active = state.simpleStep === 4;
-    simpleStepperEl.innerHTML =
-      stepPills +
-      `
-        <button type="button" class="step-pill ${all4Active ? "active" : ""}"
-                style="--step-color:#B08A3E;" data-simple-step="4">
-          <span class="step-pill-num">&#x266B; All 4</span>
-          <span class="step-pill-name">Dance!</span>
-        </button>
-      `;
-
-    // 2. Spotlight Stage
-    if (state.simpleStep < 4) {
-      const idx = state.simpleStep;
-      const slot = deck.slots[idx];
-      const info = SIMPLE_LABELS[slot.id] || { title: slot.name, explain: slot.shortJob };
-      const rollObj = state.rolls[slot.id];
-      const mv = getMove(slot.id, rollObj.total);
-      const diceHTML = rollObj.dice.map(renderDieSVG).join("");
-      const nextLabel =
-        idx < 3
-          ? `Next: Step ${idx + 2} &rarr;`
-          : "Put All 4 Together &rarr;";
-
-      let cueHTML = "";
-      if (state.simpleRole === "lead") {
-        cueHTML = `<div class="spot-cue-text"><span class="spot-cue-role">Your Tip (Leader)</span>${escapeHTML(mv.leadCue)}</div>`;
-      } else if (state.simpleRole === "follow") {
-        cueHTML = `<div class="spot-cue-text"><span class="spot-cue-role">Your Tip (Follower)</span>${escapeHTML(mv.followCue)}</div>`;
-      } else {
-        cueHTML = `
-          <div class="spot-cue-text"><span class="spot-cue-role">Leader</span>${escapeHTML(mv.leadCue)}</div>
-          <div class="spot-cue-text"><span class="spot-cue-role">Follower</span>${escapeHTML(mv.followCue)}</div>
-        `;
-      }
-
-      const isRolling = animatedSlotIds.includes(slot.id);
-      simpleStageEl.innerHTML = `
-        <article class="spotlight-card ${isRolling ? "rolling" : ""}" style="--slot-color:${slot.color}; --slot-bg:${slot.accentBg};">
-          <div class="spot-header">
-            <div>
-              <div class="spot-step-badge">Step ${slot.number} of 4 &middot; ${escapeHTML(info.title)}</div>
-              <div class="spot-step-explain">${escapeHTML(info.explain)}</div>
-            </div>
-            <div class="spot-die-wrap">
-              ${diceHTML}
-              <button type="button" class="spot-swap-btn" data-simple-reroll="${slot.id}">
-                &#x21BB; Swap move
-              </button>
-            </div>
-          </div>
-
-          <div class="spot-title-block">
-            <h2 class="spot-move-name">${escapeHTML(mv.name)}</h2>
-            <div class="spot-meta-row">
-              <span class="spot-feel-pill">Focus Word: ${escapeHTML(mv.cueWord)}</span>
-              <span class="spot-beats-note">${mv.beats} counts &middot; Starts &amp; ends holding left-to-right hands</span>
-            </div>
-          </div>
-
-          <div class="role-section">
-            ${cueHTML}
-          </div>
-
-          <div class="spot-nav">
-            <button type="button" class="btn btn-ghost" data-simple-nav="prev" ${idx === 0 ? "disabled" : ""}>
-              &larr; Back
-            </button>
-            <button type="button" class="btn btn-primary btn-lg pulse-next" data-simple-nav="next">
-              ${nextLabel}
-            </button>
-          </div>
-        </article>
-      `;
-    } else {
-      // Step 5: Payoff Screen — "All 4 Together — Play Music & Dance!"
-      const tiles = deck.slots
-        .map((slot, idx) => {
-          const mv = getMove(slot.id, state.rolls[slot.id].total);
-          return `
-            <button type="button" class="recap-tile" style="--slot-color:${slot.color};" data-simple-step="${idx}" title="Click to review Step ${slot.number}">
-              <div class="recap-step-lbl">Step ${slot.number} &middot; ${mv.beats} counts</div>
-              <div class="recap-move-name">${escapeHTML(mv.name)}</div>
-              <div class="recap-feel">Focus Word: <strong>${escapeHTML(mv.cueWord)}</strong></div>
-            </button>
-          `;
-        })
-        .join("");
-
-      const musicActive = state.simpleMusicOpen;
-
-      simpleStageEl.innerHTML = `
-        <article class="spotlight-card" style="--slot-color:#B08A3E;">
-          <div class="spot-header">
-            <div>
-              <div class="spot-step-badge">&#x266B; All 4 Together &middot; Time to Dance!</div>
-              <div class="spot-step-explain">Start the 92 BPM music below and dance Steps 1 &rarr; 2 &rarr; 3 &rarr; 4 back-to-back. Tap any move to review your tip.</div>
-            </div>
-          </div>
-
-          <div class="recap-grid">${tiles}</div>
-
-          <div class="recap-payoff-bar">
-            <button type="button" class="btn btn-ghost" data-simple-nav="prev">
-              &larr; Back to Step 4
-            </button>
-            <div class="recap-payoff-actions">
-              ${
-                !musicActive
-                  ? `
-                    <button type="button" class="btn btn-primary btn-lg pulse-next" data-simple-action="start-music">
-                      &#x266B; Play 92 BPM Music &amp; Dance All 4
-                    </button>
-                    <button type="button" class="btn btn-ghost" data-simple-action="roll-fresh">
-                      &#x1F3B2; Roll a New Combo
-                    </button>
-                  `
-                  : `
-                    <button type="button" class="btn btn-primary btn-lg pulse-next" data-simple-action="roll-fresh">
-                      &#x1F3B2; Done? Roll a New 4-Move Combo
-                    </button>
-                  `
-              }
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    // Sync simple triple family practice card
-    simpleTripleCardEl.classList.toggle("hidden", !state.simpleTripleOpen);
-    if (state.simpleTripleOpen) {
-      const activeFamId = state.activeTriple ? state.activeTriple.familyId : null;
-      document.querySelectorAll("[data-simple-tf]").forEach((btn) => {
-        const isSel = btn.dataset.simpleTf === activeFamId;
-        btn.classList.toggle("active", isSel);
-        btn.classList.toggle("pulse-next", !activeFamId);
-      });
-      if (state.activeTriple) {
-        const fam = getTripleFamilyObj(state.activeTriple.familyId);
-        const v = fam && (fam.variations.find((x) => x.roll === state.activeTriple.roll) || fam.variations[0]);
-        if (fam && v) {
-          simpleTfResultEl.style.setProperty("--tf-color", fam.color);
-          simpleTfDieEl.innerHTML = `${renderDieSVG(v.roll)}<span class="triple-die-label">Roll #${v.roll}</span>`;
-          simpleTfPillEl.style.background = fam.color;
-          simpleTfPillEl.textContent = `${fam.name} Triple`;
-          simpleTfBasicEl.classList.toggle("hidden", !v.isBasic);
-          simpleTfNameEl.textContent = v.name;
-          simpleTfCueEl.textContent = v.mechanicCue;
-          simpleTfTipEl.textContent = `Focus Word: ${v.cueWord} · ${v.applicationTip}`;
-          simpleTfResultEl.classList.remove("hidden");
-        }
-      } else {
-        simpleTfResultEl.classList.add("hidden");
-      }
-    }
-
-    // Sync simple twist card visibility & content
-    simpleTwistCardEl.classList.toggle("hidden", !state.activeTwist);
-    if (state.activeTwist) {
-      simpleTwCategoryEl.textContent = `Optional Twist · ${state.activeTwist.category}`;
-      simpleTwTitleEl.textContent = formatSimpleTwistText(state.activeTwist.title);
-      simpleTwPromptEl.textContent = formatSimpleTwistText(state.activeTwist.prompt);
-    }
-
-    syncYouTubeEmbeds();
-    notifyParentHeight();
-  }
-
-  function renderSequenceCards(animatedSlotIds) {
-    const mode = state.studioCueMode;
-    sequenceGridEl.classList.toggle("compact-cards", mode === "compact");
-
-    sequenceGridEl.innerHTML = deck.slots
-      .map((slot) => {
-        const rollObj = state.rolls[slot.id];
-        const move = getMove(slot.id, rollObj.total);
-        const isLocked = state.locked[slot.id];
-        const isRolling = animatedSlotIds.includes(slot.id);
-        const diceHTML = rollObj.dice.map(renderDieSVG).join("");
-        const pctInfo =
-          state.mode === "mozart2d6" && deck.bellCurve2d6[String(rollObj.total)]
-            ? ` &middot; ${deck.bellCurve2d6[String(rollObj.total)].pct}%`
-            : "";
-
-        let cuesInner = "";
-        if (mode === "lead") {
-          cuesInner = `<div class="cue-line"><strong>Lead:</strong> ${escapeHTML(move.leadCue)}</div>`;
-        } else if (mode === "follow") {
-          cuesInner = `<div class="cue-line"><strong>Follow:</strong> ${escapeHTML(move.followCue)}</div>`;
-        } else if (mode === "both") {
-          cuesInner = `
-            <div class="cue-line"><strong>Lead:</strong> ${escapeHTML(move.leadCue)}</div>
-            <div class="cue-line"><strong>Follow:</strong> ${escapeHTML(move.followCue)}</div>
-          `;
-        }
-        if (move.floorcraft) {
-          cuesInner += `<div class="floorcraft-tip"><strong>Floorcraft:</strong> ${escapeHTML(move.floorcraft)}</div>`;
-        }
-        const cuesBlockHTML = cuesInner ? `<div class="cues-block">${cuesInner}</div>` : "";
-
-        return `
-          <article class="slot-card ${isLocked ? "locked" : ""} ${isRolling ? "rolling" : ""}"
-                   style="--slot-color:${slot.color}; --slot-bg:${slot.accentBg};"
-                   data-slot="${slot.id}">
-            <div class="slot-card-top">
-              <div>
-                <div class="slot-tag">${slot.number}. ${slot.name}</div>
-                <div class="slot-job">${slot.shortJob}</div>
-              </div>
-              <div class="slot-card-controls">
-                <button type="button" class="icon-btn ${isLocked ? "active-lock" : ""}"
-                        data-action="lock" data-slot="${slot.id}"
-                        aria-pressed="${isLocked ? "true" : "false"}"
-                        aria-label="${isLocked ? `Unlock ${slot.name}` : `Lock ${slot.name}`}"
-                        title="${isLocked ? "Unlock this slot" : "Lock this slot"}">
-                  ${isLocked ? "&#x1F512;" : "&#x1F513;"}
-                </button>
-                <button type="button" class="icon-btn"
-                        data-action="reroll" data-slot="${slot.id}"
-                        aria-label="Re-roll ${slot.name}"
-                        title="Re-roll just ${slot.name}">
-                  &#x1F3B2;
-                </button>
-              </div>
-            </div>
-
-            <div class="dice-row">
-              <div class="dice-wrap">
-                ${diceHTML}
-                <span class="roll-total-num">${rollObj.total}</span>
-              </div>
-              <div class="card-badges">
-                <span class="badge badge-tier-${move.tier}">${tierLabel(move.tier)}${pctInfo}</span>
-                <span class="badge badge-beats">${move.beats}-ct</span>
-              </div>
-            </div>
-
-            <h2 class="move-title">${escapeHTML(move.name)}</h2>
-
-            <div class="cue-word-row">
-              <span class="cue-word-pill">Cue: ${escapeHTML(move.cueWord)}</span>
-              ${(() => {
-                const tf = getTripleFamilyObj(move.tripleFamily);
-                if (!tf) return "";
-                return `<button type="button" class="triple-fam-tag fam-${tf.id}" data-action="triple-fam" data-tf-id="${tf.id}" title="Click to explore ${escapeHTML(tf.name)} Triples (${escapeHTML(tf.tagline)})">&#x25C8; ${escapeHTML(tf.name)}</button>`;
-              })()}
-            </div>
-
-            ${cuesBlockHTML}
-          </article>
-        `;
-      })
-      .join("");
-  }
-
-  function renderPhrasing() {
-    const beatsList = deck.slots.map((s) => getMove(s.id, state.rolls[s.id].total).beats);
-    const total = beatsList.reduce((a, b) => a + b, 0);
-    beatEquationEl.innerHTML = `${beatsList.join(" + ")} = <strong>${total} beats</strong>`;
-
-    const mod8 = total % 8;
-    const isExact = mod8 === 0;
-    const targetPhrase = total <= 32 ? 32 : Math.ceil(total / 8) * 8;
-    const gapToTarget = targetPhrase - total;
-    phrasingReadoutEl.classList.toggle("exact-phrase", isExact);
-
-    if (total === 32) {
-      phraseHintEl.textContent = "Exact 32-beat musical phrase (4 × 8) — lands squarely on Beat 1!";
-    } else if (total === 24) {
-      phraseHintEl.textContent = "Exact 24-beat mini-phrase (3 × 8) — add +8 beats to fill a full 32-beat phrase";
-    } else if (isExact) {
-      phraseHintEl.textContent = `Exact ${total}-beat phrase (${total / 8} × 8) — lands squarely on Beat 1!`;
-    } else {
-      phraseHintEl.textContent = `Rolling counts · Add +${gapToTarget} beats to finish a ${targetPhrase}-beat musical phrase`;
-    }
-
-    renderPhraseExtensions(total, targetPhrase, gapToTarget);
-  }
-
-  function renderPhraseExtensions(total, targetPhrase, gapToTarget) {
-    const extMap = deck.phraseExtensions || DEFAULT_DATA.phraseExtensions || {};
-    const isCompletePhrase = gapToTarget === 0;
-
-    toggleExtBtnEl.setAttribute("aria-expanded", String(state.showPhraseExt));
-    extArrowEl.innerHTML = state.showPhraseExt ? "&#x25BE;" : "&#x25B8;";
-    if (extBtnLabelEl) {
-      extBtnLabelEl.textContent = isCompletePhrase
-        ? `Exact ${total} ✓`
-        : `Finish ${targetPhrase} (+${gapToTarget})`;
-    }
-
-    if (!state.showPhraseExt) {
-      phraseExtPanelEl.classList.add("hidden");
-      return;
-    }
-
-    phraseExtPanelEl.classList.remove("hidden");
-    phraseExtPanelEl.classList.toggle("exact-32", isCompletePhrase);
-
-    if (isCompletePhrase) {
-      phraseExtKickerEl.textContent = `EXACT ${total}-BEAT PHRASE COMPLETE (${total / 8} × 8)`;
-      phraseExtSubEl.textContent = "Zero extension needed — this sequence lands squarely on Beat 1 of the next major musical phrase!";
-      phraseExtGridEl.innerHTML = `
-        <div class="ext-idea-card">
-          <div class="ext-idea-title">Hit the Chorus Break</div>
-          <div class="ext-idea-detail">Use Slot 4's final anchor on counts ${total - 1}&amp;${total} to breathe and launch right into Beat 1 of the new phrase.</div>
-        </div>
-        <div class="ext-idea-card">
-          <div class="ext-idea-title">Seamless Loop</div>
-          <div class="ext-idea-detail">Because Slot 4 resolves to neutral Open L-R, you can immediately roll into a fresh phrase.</div>
-        </div>
-        <div class="ext-idea-card">
-          <div class="ext-idea-title">Musicality Bonus</div>
-          <div class="ext-idea-detail">Try pairing this exact ${total}-beat roll with an <strong>Artistic Expression</strong> Twist Card!</div>
-        </div>
-      `;
-      return;
-    }
-
-    const ideas = extMap[String(gapToTarget)] || extMap["2"] || [];
-    phraseExtKickerEl.textContent = `FINISH THE ${targetPhrase}-BEAT PHRASE (+${gapToTarget} BEATS NEEDED)`;
-    phraseExtSubEl.textContent =
-      total === 24
-        ? "Already hits Beat 1 of the 4th 8-count — pick any +8 beat finisher below to complete the full 32-beat phrase:"
-        : `Pick any +${gapToTarget} beat WCS extension below to land cleanly on Beat 1 of the next major phrase:`;
-
-    phraseExtGridEl.innerHTML = ideas
-      .map(
-        (idea) => `
-          <div class="ext-idea-card">
-            <div class="ext-idea-title">${escapeHTML(idea.name)}</div>
-            <div class="ext-idea-detail">${escapeHTML(idea.detail)}</div>
-          </div>
-        `
-      )
-      .join("");
-  }
-
-  function renderBellCurve() {
-    const isMozart = state.mode === "mozart2d6";
-    bellCurveBoxEl.classList.toggle("hidden", !isMozart);
-    tierLegendEl.style.display = isMozart ? "flex" : "none";
-    lookupHeadingEl.textContent = isMozart
-      ? "Social Floor (2 Dice) — Bell-Curve Table"
-      : "Foundations (1 Die) — Quick-Play Table";
-
-    if (!isMozart) return;
-
-    const activeTotals = new Set(Object.values(state.rolls).map((r) => r.total));
-    const maxWays = 6;
-    bellBarsEl.innerHTML = Object.entries(deck.bellCurve2d6)
-      .map(([numStr, info]) => {
-        const num = Number(numStr);
-        const heightPct = Math.round((info.ways / maxWays) * 100);
-        const isActive = activeTotals.has(num);
-        return `
-          <div class="bell-col ${isActive ? "active-roll" : ""}" title="Roll ${num}: ${info.ways}/36 ways (${info.pct}%)">
-            <div class="bell-bar tier-${info.tier}" style="height:${Math.max(16, heightPct * 0.52)}px"></div>
-            <div class="bell-num">${num}</div>
-            <div class="bell-pct">${info.pct}%</div>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  function renderLookupTable() {
-    const rollNumbers =
-      state.mode === "mozart2d6"
-        ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-        : [1, 2, 3, 4, 5, 6];
-
-    const thead = `
-      <thead>
-        <tr>
-          <th class="roll-col">Roll</th>
-          ${deck.slots
-            .map(
-              (s) =>
-                `<th style="border-top: 3px solid ${s.color}">${s.number}. ${s.name}</th>`
-            )
-            .join("")}
-        </tr>
-      </thead>
-    `;
-
-    const tbody = rollNumbers
-      .map((num) => {
-        const sampleMove = getMove("setup", num);
-        const rowTier = sampleMove ? sampleMove.tier : "core";
-        const cells = deck.slots
-          .map((slot) => {
-            const move = getMove(slot.id, num);
-            const isSelected = state.rolls[slot.id].total === num;
-            return `
-              <td>
-                <button type="button" class="lookup-move-btn ${isSelected ? "selected" : ""}"
-                        data-pick-slot="${slot.id}" data-pick-roll="${num}">
-                  <span class="lookup-name">${escapeHTML(move.name)}</span>
-                  <span class="lookup-meta">${move.beats}-ct &middot; Cue: ${escapeHTML(move.cueWord)}</span>
-                </button>
-              </td>
-            `;
-          })
-          .join("");
-        return `<tr class="row-tier-${rowTier}"><td class="roll-cell">${num}</td>${cells}</tr>`;
-      })
-      .join("");
-
-    lookupTableEl.innerHTML = thead + `<tbody>${tbody}</tbody>`;
-  }
-
-  // ---------- Triple Families Bonus Roller ----------
-  const tripleBannerEl = document.getElementById("tripleBanner");
-  const tripleBannerInnerEl = document.getElementById("tripleBannerInner");
-  const tripleDieBoxEl = document.getElementById("tripleDieBox");
-  const tripleFamNameEl = document.getElementById("tripleFamName");
-  const tripleFamTaglineEl = document.getElementById("tripleFamTagline");
-  const tripleBasicBadgeEl = document.getElementById("tripleBasicBadge");
-  const tripleVarTitleEl = document.getElementById("tripleVarTitle");
-  const tripleVarCueEl = document.getElementById("tripleVarCue");
-  const tripleVarTipEl = document.getElementById("tripleVarTip");
-  const triplesGridEl = document.getElementById("triplesGrid");
-
-  function rollTripleFocus() {
-    const fams = deck.tripleFamilies || [];
-    if (!fams.length) return;
-    const pool =
-      state.tripleFilter === "all"
-        ? fams
-        : fams.filter((f) => f.id === state.tripleFilter);
-    const chosenFam = pool[Math.floor(Math.random() * pool.length)] || fams[0];
+  /* ------------------------------------------------------------------------
+     TRIPLE FOCUS & TWIST CARDS
+     ------------------------------------------------------------------------ */
+  function rollTripleFocus(familyOverride = null) {
+    const families = deck.tripleFamilies || [];
+    if (!families.length) return;
+    const filter = familyOverride || state.tripleFilter;
+    const fam =
+      filter && filter !== 'all'
+        ? getTripleFamily(filter) || families[0]
+        : families[Math.floor(Math.random() * families.length)];
     let roll = rollD6();
-    if (
-      state.activeTriple &&
-      state.activeTriple.familyId === chosenFam.id &&
-      state.activeTriple.roll === roll
-    ) {
+    if (state.activeTriple && state.activeTriple.familyId === fam.id && state.activeTriple.roll === roll) {
       roll = (roll % 6) + 1;
     }
-    state.activeTriple = { familyId: chosenFam.id, roll };
-    renderTripleBanner();
-    renderTriplesTab();
+    pushUndo();
+    state.activeTriple = { familyId: fam.id, roll };
+    saveState();
+    AUDIO.cardFlip();
+    renderAll();
   }
 
   function selectTripleVariation(familyId, roll) {
+    pushUndo();
     state.activeTriple = { familyId, roll };
-    renderTripleBanner();
-    renderTriplesTab();
-    const fam = getTripleFamilyObj(familyId);
-    const v = fam && fam.variations.find((x) => x.roll === roll);
-    if (v) showToast(`Triple Focus: ${fam.name} — ${v.name}`);
-  }
-
-  function clearTripleFocus() {
-    state.activeTriple = null;
-    renderTripleBanner();
-    renderTriplesTab();
-  }
-
-  function renderTripleBanner() {
-    if (!state.activeTriple) {
-      tripleBannerEl.classList.add("hidden");
-      return;
-    }
-    const fam = getTripleFamilyObj(state.activeTriple.familyId);
-    if (!fam) {
-      tripleBannerEl.classList.add("hidden");
-      return;
-    }
-    const v = fam.variations.find((x) => x.roll === state.activeTriple.roll) || fam.variations[0];
-    tripleBannerInnerEl.style.setProperty("--tf-color", fam.color);
-    tripleDieBoxEl.innerHTML = `${renderDieSVG(v.roll)}<span class="triple-die-label">Roll #${v.roll}</span>`;
-    tripleFamNameEl.textContent = `${fam.name} Triple`;
-    tripleFamTaglineEl.textContent = fam.tagline;
-    tripleBasicBadgeEl.classList.toggle("hidden", !v.isBasic);
-    tripleVarTitleEl.textContent = v.name;
-    tripleVarCueEl.textContent = v.mechanicCue;
-    tripleVarTipEl.textContent = `Cue: ${v.cueWord} · ${v.applicationTip}`;
-
-    document.querySelectorAll("[data-tf-filter]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tfFilter === state.tripleFilter);
-    });
-    tripleBannerEl.classList.remove("hidden");
-  }
-
-  function renderTriplesTab() {
-    const fams = deck.tripleFamilies || [];
-    triplesGridEl.innerHTML = fams
-      .map((fam) => {
-        const items = fam.variations
-          .map((v) => {
-            const isSel =
-              state.activeTriple &&
-              state.activeTriple.familyId === fam.id &&
-              state.activeTriple.roll === v.roll;
-            return `
-              <button type="button" class="tf-var-btn ${isSel ? "selected" : ""}"
-                      data-pick-tf-fam="${fam.id}" data-pick-tf-roll="${v.roll}">
-                <span class="tf-var-num">${v.roll}</span>
-                <span>
-                  <div class="tf-var-name">${escapeHTML(v.name)}${v.isBasic ? " <em>(Basic)</em>" : ""}</div>
-                  <div class="tf-var-cue">${escapeHTML(v.mechanicCue)}</div>
-                </span>
-              </button>
-            `;
-          })
-          .join("");
-        return `
-          <div class="tf-family-card" style="--tf-color:${fam.color};">
-            <div class="tf-family-head">
-              <h3>${escapeHTML(fam.name)} Triples</h3>
-              <div class="tf-family-tagline">${escapeHTML(fam.tagline)}</div>
-              <p class="tf-family-desc">${escapeHTML(fam.description)}</p>
-            </div>
-            <div class="tf-var-list">${items}</div>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  // ---------- Twist Cards ----------
-  const twistBannerEl = document.getElementById("twistBanner");
-  const twistCategoryEl = document.getElementById("twistCategory");
-  const twistCueWordEl = document.getElementById("twistCueWord");
-  const twistTitleEl = document.getElementById("twistTitle");
-  const twistPromptEl = document.getElementById("twistPrompt");
-
-  function applyTwistCardToUI(card) {
-    state.activeTwist = card;
-    if (!card) {
-      twistBannerEl.classList.add("hidden");
-      simpleTwistCardEl.classList.add("hidden");
-      return;
-    }
-    twistCategoryEl.textContent = card.category;
-    twistCueWordEl.textContent = `Cue: ${card.cueWord}`;
-    twistTitleEl.textContent = card.title;
-    twistPromptEl.textContent = card.prompt;
-    document.querySelectorAll("[data-tw-filter]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.twFilter === state.twistFilter);
-    });
-    twistBannerEl.classList.remove("hidden");
+    saveState();
+    AUDIO.cardFlip();
+    closeDrawer();
+    renderAll();
+    showToast('Triple Focus pinned above board.');
   }
 
   function drawTwistCard() {
     const allCards = deck.twistCards || [];
     if (!allCards.length) return;
-    const totalBeats = getCurrentTotalBeats();
-    const isExactPhrase = totalBeats % 8 === 0 || state.phraseLock;
-    const inSimple = state.view === "simple" && !state.projectorMode;
-
+    const totalBeats = getTotalBeats();
+    const isExact = totalBeats % 8 === 0 || state.phraseLock;
     let pool =
-      state.twistFilter === "all" || inSimple
+      state.twistFilter === 'all'
         ? allCards
         : allCards.filter((c) => c.category === state.twistFilter);
+    pool = pool.filter((c) => !(isExact && c.id === 'tw-12'));
+    const list = pool.length ? pool : allCards;
 
-    pool = pool.filter((c) => {
-      if (inSimple && c.studioOnly) return false;
-      if (isExactPhrase && c.id === "tw-12") return false;
-      return true;
-    });
-
-    const cards = pool.length ? pool : allCards;
-
-    let idx = Math.floor(Math.random() * cards.length);
-    if (cards.length > 1 && state.activeTwist && cards[idx].id === state.activeTwist.id) {
-      idx = (idx + 1) % cards.length;
+    let idx = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && state.activeTwist && list[idx].id === state.activeTwist.id) {
+      idx = (idx + 1) % list.length;
     }
-    applyTwistCardToUI(cards[idx]);
+    pushUndo();
+    state.activeTwist = list[idx];
+    saveState();
+    AUDIO.cardFlip();
+    renderAll();
   }
 
-  function clearTwistCard() {
-    applyTwistCardToUI(null);
+  /* ------------------------------------------------------------------------
+     WALL-CLOCK ROUND TIMER & YOUTUBE EMBED + MANDATORY EXIT CUTOFF
+     ------------------------------------------------------------------------ */
+  function formatClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
-  // ---------- Saved Combos ----------
-  const savedCombosListEl = document.getElementById("savedCombosList");
+  function renderTimerUI() {
+    const disp = document.getElementById('timerDisplay');
+    const startBtn = document.getElementById('timerStartBtn');
+    const railLbl = document.getElementById('musicTimerBtnLabel');
+    const railBtn = document.getElementById('musicTimerPopoverBtn');
+    const roundsEl = document.getElementById('roundsDone');
+    const clockStr = formatClock(timerRemaining);
 
-  function saveCurrentCombo() {
-    const summary = deck.slots.map((s) => {
-      const r = state.rolls[s.id].total;
-      const m = getMove(s.id, r);
-      return { slotId: s.id, roll: r, name: m.name, beats: m.beats };
-    });
-    const totalBeats = summary.reduce((a, b) => a + b.beats, 0);
-    const entry = {
-      id: Date.now(),
-      mode: state.mode,
-      rolls: summary.map((x) => x.roll),
-      moves: summary.map((x) => x.name),
-      totalBeats,
-      twist: state.activeTwist ? state.activeTwist.title : null,
-      twistId: state.activeTwist ? state.activeTwist.id : null,
-      triple: state.activeTriple ? { ...state.activeTriple } : null
-    };
-    state.savedCombos.unshift(entry);
-    if (state.savedCombos.length > 30) state.savedCombos.pop();
-    persistSavedCombos();
-    renderSavedCombos();
-    showToast("Saved sequence to Practice Log!");
-  }
-
-  function renderSavedCombos() {
-    if (!state.savedCombos.length) {
-      savedCombosListEl.innerHTML =
-        '<div class="empty-state">No saved combos yet. Roll a sequence you love and click <strong>Save Combo</strong>!</div>';
-      return;
-    }
-    savedCombosListEl.innerHTML = state.savedCombos
-      .map((item) => {
-        const badge = item.mode === "mozart2d6" ? "2-Dice" : "1-Die";
-        const tripleFam = item.triple ? getTripleFamilyObj(item.triple.familyId) : null;
-        const tripleLabel = tripleFam ? ` &middot; Triple: ${escapeHTML(tripleFam.name)} #${item.triple.roll}` : "";
-        return `
-          <div class="saved-item">
-            <button type="button" class="saved-item-main" data-load-saved="${item.id}">
-              <div class="saved-item-title">[${badge}] Roll ${item.rolls.join("–")} &middot; ${item.totalBeats} beats${
-                item.twist ? ` &middot; Twist: ${escapeHTML(item.twist)}` : ""
-              }${tripleLabel}</div>
-              <div class="saved-item-moves">${item.moves.map(escapeHTML).join(" &rarr; ")}</div>
-            </button>
-            <button type="button" class="icon-btn" data-delete-saved="${item.id}" aria-label="Delete saved combo" title="Delete saved combo">&times;</button>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  function loadSavedComboById(id) {
-    const item = state.savedCombos.find((x) => x.id === id);
-    if (!item) return;
-    state.mode = item.mode;
-    deck.slots.forEach((slot, idx) => {
-      const r = item.rolls[idx];
-      state.locked[slot.id] = false;
-      state.rolls[slot.id] = { dice: dicePairForTotal(item.mode, r), total: r };
-    });
-
-    const twistCard = item.twistId
-      ? (deck.twistCards || []).find((t) => t.id === item.twistId) || null
-      : item.twist
-        ? (deck.twistCards || []).find((t) => t.title === item.twist) || null
-        : null;
-    applyTwistCardToUI(twistCard);
-
-    state.activeTriple = item.triple ? { ...item.triple } : null;
-    renderAll(deck.slots.map((s) => s.id));
-    showToast("Loaded saved sequence onto board!");
-  }
-
-  // ---------- FDD Music (92 BPM YouTube DJ Mix Vol. 1) & Timer Chime ----------
-  const FDD_MIX_URL = "https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es";
-  const FDD_MIX_EMBED_URL = "https://www.youtube.com/embed/VbMob1-aJgs?rel=0";
-
-  function syncYouTubeEmbeds() {
-    const canEmbed =
-      (window.location.protocol === "http:" || window.location.protocol === "https:") &&
-      navigator.onLine !== false;
-    const simpleVisible =
-      state.view === "simple" &&
-      state.simpleRoleChosen &&
-      state.simpleMusicOpen &&
-      !state.projectorMode;
-    const studioVisible =
-      state.view === "studio" &&
-      state.studioMusicOpen &&
-      !state.projectorMode;
-
-    const pairs = [
-      ["simpleYtWrap", "simpleYtIframe", "simpleYtFallback", simpleVisible],
-      ["ytEmbedWrap", "ytIframe", "studioYtFallback", studioVisible]
-    ];
-
-    pairs.forEach(([wrapId, iframeId, fallbackId, isVisible]) => {
-      const wrap = document.getElementById(wrapId);
-      const iframe = document.getElementById(iframeId);
-      const fallback = document.getElementById(fallbackId);
-      if (!wrap || !iframe || !fallback) return;
-
-      if (!isVisible) {
-        if (iframe.getAttribute("src")) {
-          iframe.removeAttribute("src");
-        }
-        return;
-      }
-
-      if (canEmbed) {
-        if (iframe.getAttribute("src") !== FDD_MIX_EMBED_URL) {
-          iframe.setAttribute("src", FDD_MIX_EMBED_URL);
-        }
-        wrap.classList.remove("hidden");
-        fallback.classList.add("hidden");
-      } else {
-        if (iframe.getAttribute("src")) {
-          iframe.removeAttribute("src");
-        }
-        wrap.classList.add("hidden");
-        fallback.classList.remove("hidden");
-      }
-    });
-  }
-
-  let audioCtx = null;
-
-  function ensureAudio() {
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && (audioCtx.state === "suspended" || audioCtx.state === "interrupted")) {
-        return audioCtx.resume().catch(() => {});
-      }
-    } catch (_) {
-      // Ignore audio errors
-    }
-    return Promise.resolve();
-  }
-
-  function playChime() {
-    Promise.resolve(ensureAudio()).then(() => {
-      if (!audioCtx || audioCtx.state !== "running") return;
-      try {
-        const now = audioCtx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + i * 0.11);
-          gain.gain.setValueAtTime(0.16, now + i * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.11);
-          osc.stop(now + i * 0.11 + 0.46);
-        });
-      } catch (_) {
-        // Ignore audio scheduling errors
-      }
-    });
-  }
-
-  // ---------- Game Night Round Timer (Wall-Clock Synced) ----------
-  let timerDefaultSec = 120;
-  let timerRemaining = 120;
-  let timerEndAt = null;
-  let timerInterval = null;
-
-  const timerDisplayEl = document.getElementById("timerDisplay");
-  const timerStartBtn = document.getElementById("timerStartBtn");
-  const roundsDoneEl = document.getElementById("roundsDone");
-
-  function renderTimer() {
-    const mins = Math.floor(timerRemaining / 60);
-    const secs = timerRemaining % 60;
-    timerDisplayEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    if (disp) disp.textContent = clockStr;
+    if (startBtn) startBtn.textContent = timerInterval ? 'Pause' : 'Start Timer';
+    if (roundsEl) roundsEl.textContent = String(state.roundsDone || 0);
+    if (railLbl) railLbl.textContent = timerInterval ? `Timer ${clockStr}` : '92 BPM & Timer';
+    if (railBtn) railBtn.classList.toggle('timer-running', Boolean(timerInterval));
   }
 
   function stopRoundTimer() {
@@ -1313,15 +461,7 @@
       timerRemaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
       timerEndAt = null;
     }
-    timerStartBtn.innerHTML = "&#x25B6; Start Timer";
-  }
-
-  function resetRoundTimerAndCount() {
-    stopRoundTimer();
-    timerRemaining = timerDefaultSec;
-    renderTimer();
-    state.roundsDone = 0;
-    roundsDoneEl.textContent = "0";
+    renderTimerUI();
   }
 
   function tickRoundTimer() {
@@ -1329,691 +469,1161 @@
     const nextSec = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
     if (nextSec !== timerRemaining) {
       timerRemaining = nextSec;
-      renderTimer();
+      renderTimerUI();
     }
     if (timerRemaining <= 0) {
       stopRoundTimer();
-      playChime();
-      state.roundsDone++;
-      roundsDoneEl.textContent = state.roundsDone;
-      showToast("Round complete! Rotate partners or roll a new sequence!");
+      AUDIO.timerComplete();
+      state.roundsDone = (state.roundsDone || 0) + 1;
+      saveState();
+      renderTimerUI();
+      showToast('Round complete — rotate partners or roll a new sequence.');
     }
   }
 
   function toggleRoundTimer() {
     if (timerInterval) {
       stopRoundTimer();
-      renderTimer();
       return;
     }
-    ensureAudio();
+    AUDIO.unlock();
     if (timerRemaining <= 0) timerRemaining = timerDefaultSec;
     timerEndAt = Date.now() + timerRemaining * 1000;
-    timerStartBtn.innerHTML = "&#x23F8; Pause";
-    timerInterval = setInterval(tickRoundTimer, 250);
+    timerInterval = setInterval(tickRoundTimer, 200);
+    renderTimerUI();
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && timerInterval) {
-      tickRoundTimer();
+  function unloadYouTube() {
+    ytLoaded = false;
+    const iframe = document.getElementById('ytIframe');
+    const wrap = document.getElementById('ytFrameWrap');
+    const btn = document.getElementById('toggleYtPlayerBtn');
+    if (iframe && iframe.getAttribute('src')) {
+      iframe.removeAttribute('src');
+    }
+    if (wrap) wrap.hidden = true;
+    if (btn) btn.textContent = 'Load Player';
+  }
+
+  function toggleYouTubePlayer(forceLoad = false) {
+    const iframe = document.getElementById('ytIframe');
+    const wrap = document.getElementById('ytFrameWrap');
+    const btn = document.getElementById('toggleYtPlayerBtn');
+    if (!iframe || !wrap || !btn) return;
+    if (ytLoaded && !forceLoad) {
+      unloadYouTube();
+      return;
+    }
+    ytLoaded = true;
+    if (iframe.getAttribute('src') !== FDD_MIX_EMBED_URL) {
+      iframe.setAttribute('src', FDD_MIX_EMBED_URL);
+    }
+    wrap.hidden = false;
+    btn.textContent = 'Stop Player';
+  }
+
+  function stopAllMediaAndTimers() {
+    stopRoundTimer();
+    unloadYouTube();
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    if (AUDIO && typeof AUDIO.stopAll === 'function') {
+      AUDIO.stopAll();
+    }
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (_) {}
+  }
+
+  window.addEventListener('pagehide', stopAllMediaAndTimers);
+  window.addEventListener('beforeunload', stopAllMediaAndTimers);
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'fddStopAudio') {
+      stopAllMediaAndTimers();
     }
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && timerInterval) tickRoundTimer();
+  });
 
-  // ---------- Custom Deck Editor ----------
-  const editModeSelect = document.getElementById("editModeSelect");
-  const editSlotSelect = document.getElementById("editSlotSelect");
-  const editRollSelect = document.getElementById("editRollSelect");
-  const editMoveName = document.getElementById("editMoveName");
-  const editMoveBeats = document.getElementById("editMoveBeats");
-  const editCueWord = document.getElementById("editCueWord");
-  const editTripleFamily = document.getElementById("editTripleFamily");
-  const editLeadCue = document.getElementById("editLeadCue");
-  const editFollowCue = document.getElementById("editFollowCue");
-  const customDeckStatus = document.getElementById("customDeckStatus");
-
-  function updateCustomStatusBadge() {
-    customDeckStatus.textContent = isCustomDeck ? "Customized" : "Studio Default";
+  /* ------------------------------------------------------------------------
+     POPOVERS, DRAWER & PROJECTOR MODE
+     ------------------------------------------------------------------------ */
+  function openPopover(which) {
+    if (activePopover === which) {
+      closePopovers();
+      return;
+    }
+    closeDrawer();
+    activePopover = which;
+    const map = {
+      mode: ['modePopover', 'modePopoverBtn'],
+      music: ['musicTimerPopover', 'musicTimerPopoverBtn'],
+      finish32: ['finish32Popover', 'finish32PopoverBtn']
+    };
+    Object.entries(map).forEach(([key, [popId, btnId]]) => {
+      const pop = document.getElementById(popId);
+      const btn = document.getElementById(btnId);
+      if (pop) pop.hidden = key !== which;
+      if (btn) btn.setAttribute('aria-expanded', key === which ? 'true' : 'false');
+    });
+    document.getElementById('popoverBackdrop').hidden = false;
+    if (which === 'finish32') renderFinish32Popover();
+    if (which === 'music') toggleYouTubePlayer(true);
   }
 
+  function closePopovers() {
+    activePopover = null;
+    ['modePopover', 'musicTimerPopover', 'finish32Popover'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    ['modePopoverBtn', 'musicTimerPopoverBtn', 'finish32PopoverBtn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('aria-expanded', 'false');
+    });
+    const bd = document.getElementById('popoverBackdrop');
+    if (bd) bd.hidden = true;
+  }
+
+  function openDrawer(tab) {
+    closePopovers();
+    if (tab) activeDrawerTab = tab;
+    document.getElementById('drawerBackdrop').hidden = false;
+    document.getElementById('studioDrawer').hidden = false;
+    renderDrawerTabs();
+    renderLookupPane();
+    renderTriplesPane();
+    renderSavedPane();
+  }
+
+  function closeDrawer() {
+    const bd = document.getElementById('drawerBackdrop');
+    const dr = document.getElementById('studioDrawer');
+    if (bd) bd.hidden = true;
+    if (dr) dr.hidden = true;
+  }
+
+  function renderDrawerTabs() {
+    document.querySelectorAll('.drawer-tab').forEach((btn) => {
+      const act = btn.dataset.dtab === activeDrawerTab;
+      btn.classList.toggle('active', act);
+      btn.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    document.getElementById('drawerPaneLookup').hidden = activeDrawerTab !== 'lookup';
+    document.getElementById('drawerPaneTriples').hidden = activeDrawerTab !== 'triples';
+    document.getElementById('drawerPaneSaved').hidden = activeDrawerTab !== 'saved';
+    document.getElementById('drawerPaneGuide').hidden = activeDrawerTab !== 'guide';
+  }
+
+  function setProjectorMode(enabled) {
+    projectorMode = !!enabled;
+    if (projectorMode) {
+      closePopovers();
+      closeDrawer();
+      state.lens = 'board';
+    }
+    document.body.classList.toggle('projector-mode', projectorMode);
+    document.getElementById('projectorBar').hidden = !projectorMode;
+    document.getElementById('projModeBadge').textContent = modeShortLabel(state.mode);
+    renderAll();
+  }
+
+  /* ------------------------------------------------------------------------
+     RENDERERS (ZERO OS EMOJIS, STRICTLY <= 3 FOCUS ZONES)
+     ------------------------------------------------------------------------ */
+  function applyTheme() {
+    document.body.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+    document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.themeChoice === state.theme);
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', state.theme === 'light' ? '#f5f0e6' : '#0b0c10');
+  }
+
+  function renderWelcomeGate() {
+    const gate = document.getElementById('welcomeGate');
+    if (!gate) return;
+    gate.hidden = !!state.welcomeSeen;
+    document.querySelectorAll('#welcomeRoleGroup [data-wrole]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.wrole === welcomeRoleChoice);
+    });
+    document.querySelectorAll('#welcomeModeGroup [data-wmode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.wmode === welcomeModeChoice);
+    });
+  }
+
+  function renderTopRail() {
+    document.getElementById('modeTriggerLabel').textContent =
+      `${modeShortLabel(state.mode)} · ${roleLabel(state.role)}`;
+
+    document.querySelectorAll('#lensToggleGroup [data-lens]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lens === state.lens);
+    });
+
+    document.querySelectorAll('#popModeGroup [data-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === state.mode);
+    });
+    document.getElementById('popModeHint').textContent =
+      state.mode === 'mozart2d6'
+        ? '2-Dice bell curve favors grounded groove (6–8) with musical tweaks and 100% upright wildcards.'
+        : 'Core 6- and 8-count essentials — every slot locks cleanly to Open L-to-R Anchor.';
+
+    document.querySelectorAll('#popRoleGroup [data-role]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.role === state.role);
+    });
+
+    const anyLocked = Object.values(state.locked).some(Boolean);
+    document.getElementById('unlockAllBtn').disabled = !anyLocked;
+    renderTimerUI();
+  }
+
+  function renderStageHeader() {
+    const beats = deck.slots.map((s) => getMove(s.id, state.rolls[s.id].total).beats);
+    const total = beats.reduce((a, b) => a + b, 0);
+    const rem = (32 - (total % 32)) % 32;
+    const isExact = total === 24 || total === 32;
+
+    document.getElementById('beatEquationText').textContent = `${beats.join(' + ')} = ${total} beats`;
+    const pill = document.getElementById('finish32PopoverBtn');
+    const tag = document.getElementById('beatExtTag');
+    pill.classList.toggle('is-exact', isExact);
+    if (total === 32) {
+      tag.textContent = 'Exact 32 (4×8)';
+    } else if (total === 24) {
+      tag.textContent = 'Exact 24 (+8 for 32)';
+    } else {
+      tag.textContent = `Finish 32 (+${rem})`;
+    }
+
+    document.getElementById('stageTitle').textContent =
+      state.lens === 'spotlight'
+        ? state.spotlightStep === 4
+          ? 'Chain All 4 Connected Moves'
+          : `Step ${state.spotlightStep + 1} of 4 · ${deck.slots[state.spotlightStep].name}`
+        : `4-Slot Sequence · ${modeShortLabel(state.mode)}`;
+
+    const cueWrap = document.getElementById('boardCueModeWrap');
+    cueWrap.hidden = state.lens !== 'board';
+    document.querySelectorAll('#cueModeGroup [data-cuemode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.cuemode === state.cueMode);
+    });
+  }
+
+  function renderModifiersRibbon() {
+    const bar = document.getElementById('activeModifiersBar');
+    const tChip = document.getElementById('activeTripleChip');
+    const twChip = document.getElementById('activeTwistChip');
+    const hasTriple = Boolean(state.activeTriple);
+    const hasTwist = Boolean(state.activeTwist);
+
+    bar.hidden = !hasTriple && !hasTwist;
+
+    if (hasTriple) {
+      const fam = getTripleFamily(state.activeTriple.familyId);
+      const vari = fam?.variations?.find((v) => v.roll === state.activeTriple.roll) || fam?.variations?.[0];
+      if (fam && vari) {
+        tChip.hidden = false;
+        document.getElementById('modTripleFam').textContent = `${fam.name} Triple #${vari.roll}`;
+        document.getElementById('modTripleName').textContent = `${vari.name}:`;
+        document.getElementById('modTripleCue').textContent = vari.mechanicCue;
+      } else {
+        tChip.hidden = true;
+      }
+    } else {
+      tChip.hidden = true;
+    }
+
+    if (hasTwist) {
+      twChip.hidden = false;
+      document.getElementById('modTwistCat').textContent = state.activeTwist.category;
+      document.getElementById('modTwistTitle').textContent = state.activeTwist.title;
+      document.getElementById('modTwistPrompt').textContent = state.activeTwist.prompt;
+    } else {
+      twChip.hidden = true;
+    }
+  }
+
+  function renderSpotlightView() {
+    const stepper = document.getElementById('spotlightStepper');
+    const host = document.getElementById('spotlightCardHost');
+
+    const pills = deck.slots
+      .map((s, idx) => {
+        const cls = state.spotlightStep === idx ? 'active' : state.spotlightStep > idx ? 'done' : '';
+        return `<button type="button" class="step-pill ${cls}" style="--scol:${SLOT_COLORS[s.id]}" data-sstep="${idx}">${esc(SPOTLIGHT_LABELS[s.id].short)}</button>`;
+      })
+      .join('');
+    const all4Cls = state.spotlightStep === 4 ? 'active' : '';
+    stepper.innerHTML =
+      pills +
+      `<button type="button" class="step-pill ${all4Cls}" style="--scol:var(--gold-foil)" data-sstep="4">5. Dance All 4</button>`;
+
+    if (state.spotlightStep === 4) {
+      const items = deck.slots
+        .map((s, idx) => {
+          const r = state.rolls[s.id];
+          const m = getMove(s.id, r.total);
+          return `
+            <button type="button" class="all4-item" style="--scol:${SLOT_COLORS[s.id]}" data-sstep="${idx}">
+              <span>Slot ${s.number} &middot; ${esc(s.name)} &middot; ${m.beats} counts</span>
+              <strong>${esc(m.name)}</strong>
+              <small>Cue: ${esc(m.cueWord)} &middot; Roll ${r.total}</small>
+            </button>
+          `;
+        })
+        .join('');
+
+      host.innerHTML = `
+        <article class="spotlight-card" style="--scol:var(--gold-foil)">
+          <div class="spot-top">
+            <span class="sc-slot-pill" style="--scol:var(--gold-foil)">All 4 Connected Moves</span>
+            <span class="spot-cue-word">Slot 4 loops seamlessly into Slot 1</span>
+          </div>
+          <div class="all4-list">${items}</div>
+          <div class="spot-footer">
+            <button type="button" class="micro-btn" data-snav="prev">Back to Step 4</button>
+            <div class="spot-nav-row">
+              <button type="button" class="micro-btn" id="spotOpenMusicBtn">Play 92 BPM Mix</button>
+              <button type="button" class="cta-gold compact" id="spotRollFreshBtn">Roll Fresh 4-Move Combo</button>
+            </div>
+          </div>
+        </article>
+      `;
+      return;
+    }
+
+    const slot = deck.slots[state.spotlightStep];
+    const rollObj = state.rolls[slot.id];
+    const move = getMove(slot.id, rollObj.total);
+    const diceHtml = rollObj.dice.map((d) => renderDieSVG(d, true)).join('');
+    const fam = getTripleFamily(move.tripleFamily);
+
+    let cuesHtml = '';
+    if (state.role === 'lead' || state.role === 'both') {
+      cuesHtml += `<div class="spot-cue-box" style="--scol:${SLOT_COLORS[slot.id]}"><span>Leader Tip</span><p>${esc(move.leadCue)}</p></div>`;
+    }
+    if (state.role === 'follow' || state.role === 'both') {
+      cuesHtml += `<div class="spot-cue-box" style="--scol:${SLOT_COLORS[slot.id]}"><span>Follower Tip</span><p>${esc(move.followCue)}</p></div>`;
+    }
+
+    const nextLabel = state.spotlightStep < 3 ? `Next: Step ${state.spotlightStep + 2}` : 'Chain All 4 Moves';
+    host.innerHTML = `
+      <article class="spotlight-card" style="--scol:${SLOT_COLORS[slot.id]}">
+        <div class="spot-top">
+          <span class="sc-slot-pill" style="--scol:${SLOT_COLORS[slot.id]}">Slot ${slot.number} &middot; ${esc(slot.name)} &middot; ${move.beats} counts</span>
+          <div class="dice-pair">${diceHtml}</div>
+        </div>
+        <div>
+          <h2 class="spot-title">${esc(move.name)}</h2>
+          <div class="sc-meta-row" style="margin-top:6px;">
+            <span class="spot-cue-word">Cue: ${esc(move.cueWord)}</span>
+            ${fam ? `<button type="button" class="sc-tf-btn" data-pin-tf="${fam.id}">${esc(fam.name)} Triple</button>` : ''}
+            ${move.tier ? `<span class="sc-tier tier-${move.tier}">${esc(move.tier)}</span>` : ''}
+          </div>
+        </div>
+        <div class="spot-cues">${cuesHtml}</div>
+        <div class="spot-footer">
+          <button type="button" class="micro-btn" data-sreroll="${slot.id}">Re-Roll This Move</button>
+          <div class="spot-nav-row">
+            <button type="button" class="micro-btn" data-snav="prev" ${state.spotlightStep === 0 ? 'disabled' : ''}>Back</button>
+            <button type="button" class="cta-gold compact" data-snav="next">${nextLabel}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderBoardView() {
+    const grid = document.getElementById('sequenceGrid');
+    const lockSvg = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+
+    grid.innerHTML = deck.slots
+      .map((slot) => {
+        const rollObj = state.rolls[slot.id];
+        const move = getMove(slot.id, rollObj.total);
+        const locked = Boolean(state.locked[slot.id]);
+        const diceHtml = rollObj.dice.map((d) => renderDieSVG(d)).join('');
+        const fam = getTripleFamily(move.tripleFamily);
+
+        let cueHtml = '';
+        if (state.cueMode === 'lead' || state.cueMode === 'both') {
+          cueHtml += `<p class="sc-cue-line"><strong>Lead</strong>${esc(move.leadCue)}</p>`;
+        }
+        if (state.cueMode === 'follow' || state.cueMode === 'both') {
+          cueHtml += `<p class="sc-cue-line"><strong>Follow</strong>${esc(move.followCue)}</p>`;
+        }
+        if (state.cueMode === 'compact') {
+          cueHtml = `<p class="sc-cue-line">${esc(slot.shortJob)}</p>`;
+        }
+
+        return `
+          <article class="slot-card ${locked ? 'is-locked' : ''}" style="--scol:${SLOT_COLORS[slot.id]}">
+            <div class="sc-top">
+              <span class="sc-slot-pill">${slot.number}. ${esc(slot.name)}</span>
+              ${move.tier ? `<span class="sc-tier tier-${move.tier}">${esc(move.tier)}</span>` : `<span class="sc-tier">Core</span>`}
+            </div>
+            <div class="sc-dice-row">
+              <div class="dice-pair">${diceHtml}</div>
+              <span class="sc-beats">${move.beats} counts</span>
+            </div>
+            <h2 class="sc-title">${esc(move.name)}</h2>
+            <div class="sc-meta-row">
+              <span class="sc-cue-word">Cue: ${esc(move.cueWord)}</span>
+              ${fam ? `<button type="button" class="sc-tf-btn" data-pin-tf="${fam.id}">${esc(fam.name)}</button>` : ''}
+            </div>
+            <div class="sc-cues">${cueHtml}</div>
+            <div class="sc-actions">
+              <button type="button" class="micro-btn" data-board-action="reroll" data-slot="${slot.id}">Re-Roll</button>
+              <button type="button" class="mc-icon-btn ${locked ? 'locked' : ''}" data-board-action="lock" data-slot="${slot.id}" title="${locked ? 'Unlock slot' : 'Lock slot'}" aria-label="${locked ? 'Unlock slot' : 'Lock slot'}">${lockSvg}</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderDock() {
+    document.getElementById('rollTripleBtn').classList.toggle('active', Boolean(state.activeTriple));
+    document.getElementById('drawTwistBtn').classList.toggle('active', Boolean(state.activeTwist));
+    document.getElementById('phraseLockBtn').classList.toggle('active', Boolean(state.phraseLock));
+    const soundBtn = document.getElementById('soundToggleBtn');
+    soundBtn.classList.toggle('active', state.soundEnabled);
+    soundBtn.textContent = state.soundEnabled ? 'Sound' : 'Muted';
+    updateUndoBtn();
+  }
+
+  function renderFinish32Popover() {
+    const total = getTotalBeats();
+    const rem = total === 24 ? 8 : (32 - (total % 32)) % 32;
+    const kicker = document.getElementById('finish32Kicker');
+    const sub = document.getElementById('finish32Sub');
+    const list = document.getElementById('finish32List');
+
+    if (total === 32) {
+      kicker.textContent = 'EXACT 32-BEAT PHRASE (4×8)';
+      sub.textContent = 'Your 4-slot sequence already lands cleanly on Beat 1 of the next major phrase!';
+      list.innerHTML = `<div class="ext-card"><strong>Ready to Loop</strong><p>Slot 4 resolves to Neutral Open L-to-R right on Count 8 of the 4th eight—launch straight back into Slot 1 on Major 1.</p></div>`;
+      return;
+    }
+
+    kicker.textContent = `FINISH THE 32-BEAT PHRASE (+${rem} BEATS NEEDED)`;
+    sub.textContent =
+      total === 24
+        ? 'Your 24-beat combo already hits Beat 1 of the 4th eight. Add one 8-beat phrase below to close out 32:'
+        : 'Pick any musical WCS extension below to land squarely on Beat 1 of the next major phrase:';
+
+    const exts = deck.phraseExtensions?.[String(rem)] || deck.phraseExtensions?.['6'] || [];
+    list.innerHTML = exts
+      .map((x) => `<div class="ext-card"><strong>${esc(x.name)}</strong><p>${esc(x.detail)}</p></div>`)
+      .join('');
+  }
+
+  /* ------------------------------------------------------------------------
+     STUDIO DRAWER RENDERERS
+     ------------------------------------------------------------------------ */
+  function renderLookupPane() {
+    const is2d6 = state.mode === 'mozart2d6';
+    document.getElementById('bellCurveSection').hidden = !is2d6;
+    if (is2d6) {
+      const curve = deck.bellCurve2d6 || {};
+      document.getElementById('bellBars').innerHTML = Object.entries(curve)
+        .map(([num, info]) => {
+          const h = Math.max(18, Math.round((info.ways / 6) * 100));
+          return `
+            <div class="bell-col" title="Roll ${num}: ${info.pct}% (${info.tier})">
+              <div class="bell-bar tier-${info.tier}" style="height:${h}%"></div>
+              <span class="bell-num">${num}</span>
+            </div>`;
+        })
+        .join('');
+    }
+
+    document.querySelectorAll('#lookupSlotTabs [data-lslot]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lslot === activeLookupSlot);
+    });
+    document.getElementById('lookupHeading').textContent = modeShortLabel(state.mode);
+
+    const moves = deck[state.mode]?.[activeLookupSlot] || [];
+    document.getElementById('lookupList').innerHTML = moves
+      .map(
+        (m) => `
+        <button type="button" class="lookup-row" data-load-slot="${activeLookupSlot}" data-load-roll="${m.roll}">
+          <span class="lookup-roll-badge">${m.roll}</span>
+          <div style="flex:1;min-width:0;">
+            <strong>${esc(m.name)}</strong>
+            <small>${m.beats} counts &middot; Cue: ${esc(m.cueWord)}${m.tier ? ' &middot; ' + esc(m.tier) : ''}</small>
+          </div>
+        </button>`
+      )
+      .join('');
+  }
+
+  function renderTriplesPane() {
+    document.getElementById('triplesList').innerHTML = (deck.tripleFamilies || [])
+      .map((fam) => {
+        const items = (fam.variations || [])
+          .map(
+            (v) => `
+            <button type="button" class="triple-item-btn" data-pick-tf="${fam.id}" data-pick-roll="${v.roll}">
+              <span class="lookup-roll-badge">${v.roll}</span>
+              <div style="flex:1;min-width:0;">
+                <strong>${esc(v.name)}${v.isBasic ? ' (Basic)' : ''}</strong>
+                <small>${esc(v.mechanicCue)}</small>
+              </div>
+            </button>`
+          )
+          .join('');
+        return `
+          <div class="triple-fam-group">
+            <div class="triple-fam-head">${esc(fam.name)} &mdash; ${esc(fam.tagline)}</div>
+            ${items}
+          </div>`;
+      })
+      .join('');
+
+    document.querySelectorAll('#twistCategoryFilters [data-twcat]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.twcat === state.twistFilter);
+    });
+  }
+
+  function renderSavedPane() {
+    const listEl = document.getElementById('savedCombosList');
+    if (!savedCombos.length) {
+      listEl.innerHTML = `<div class="drawer-hint">No saved combos yet. Roll a sequence you love and click Save on the Action Dock.</div>`;
+    } else {
+      listEl.innerHTML = savedCombos
+        .map(
+          (item) => `
+          <div class="saved-row">
+            <button type="button" style="flex:1;text-align:left;min-width:0;" data-load-saved="${item.id}">
+              <strong>${item.mode === 'mozart2d6' ? '2-Dice' : '1-Die'} &middot; ${item.totalBeats} beats</strong>
+              <small>${item.moves.map(esc).join(' → ')}</small>
+            </button>
+            <button type="button" class="mc-icon-btn" data-del-saved="${item.id}" aria-label="Delete saved combo">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+          </div>`
+        )
+        .join('');
+    }
+    document.getElementById('customDeckStatus').textContent = isCustomDeck ? 'Customized' : 'Studio Default';
+  }
+
+  /* ------------------------------------------------------------------------
+     CUSTOM DECK EDITOR
+     ------------------------------------------------------------------------ */
   function populateEditorRolls() {
-    const m = editModeSelect.value;
-    const s = editSlotSelect.value;
-    const list = deck[m][s] || [];
-    editRollSelect.innerHTML = list
-      .map((mv) => `<option value="${mv.roll}">Roll ${mv.roll}: ${escapeHTML(mv.name)}</option>`)
-      .join("");
-    loadEditorMoveFields();
+    const m = document.getElementById('editModeSelect').value;
+    const s = document.getElementById('editSlotSelect').value;
+    const sel = document.getElementById('editRollSelect');
+    const list = deck[m]?.[s] || [];
+    sel.innerHTML = list.map((mv) => `<option value="${mv.roll}">Roll ${mv.roll}: ${esc(mv.name)}</option>`).join('');
+    loadEditorFields();
   }
 
-  function loadEditorMoveFields() {
-    const m = editModeSelect.value;
-    const s = editSlotSelect.value;
-    const r = Number(editRollSelect.value);
+  function loadEditorFields() {
+    const m = document.getElementById('editModeSelect').value;
+    const s = document.getElementById('editSlotSelect').value;
+    const r = Number(document.getElementById('editRollSelect').value);
     const mv = getMove(s, r, m);
     if (!mv) return;
-    editMoveName.value = mv.name;
-    editMoveBeats.value = String(mv.beats);
-    editCueWord.value = mv.cueWord;
-    editTripleFamily.value = mv.tripleFamily || "swinging";
-    editLeadCue.value = mv.leadCue;
-    editFollowCue.value = mv.followCue;
+    document.getElementById('editMoveName').value = mv.name || '';
+    document.getElementById('editMoveBeats').value = String(mv.beats || 6);
+    document.getElementById('editCueWord').value = mv.cueWord || '';
+    document.getElementById('editTripleFamily').value = mv.tripleFamily || 'swinging';
+    document.getElementById('editLeadCue').value = mv.leadCue || '';
+    document.getElementById('editFollowCue').value = mv.followCue || '';
   }
 
-  // ---------- Dark Mode & Studio Projector Mode ----------
-  const darkModeIconEl = document.getElementById("darkModeIcon");
-  const darkModeLabelEl = document.getElementById("darkModeLabel");
-
-  function setDarkMode(enabled, silent = false) {
-    state.darkMode = enabled;
-    document.body.classList.toggle("dark-mode", enabled);
-    darkModeIconEl.innerHTML = enabled ? "&#x2600;" : "&#x263E;";
-    darkModeLabelEl.textContent = enabled ? "Light Mode" : "Dark Mode";
-    safeStorageSet(STORAGE_DARK_KEY, enabled ? "1" : "0");
-    if (!silent) {
-      showToast(enabled ? "Switched to Dark Mode" : "Switched to Warm Parchment Light Mode");
-    }
-  }
-
-  function setProjectorMode(enabled, syncFullscreen = true) {
-    state.projectorMode = enabled;
-    document.body.classList.toggle("projector-mode", enabled);
-    document.getElementById("projectorBar").setAttribute("aria-hidden", String(!enabled));
-    syncYouTubeEmbeds();
-    if (syncFullscreen && window.parent !== window) {
-      if (enabled && document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else if (!enabled && document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-    notifyParentHeight();
-  }
-
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && state.projectorMode) {
-      setProjectorMode(false, false);
-    }
-  });
-
-  function notifyParentHeight() {
-    if (window.parent === window) return;
-    const shell = document.getElementById("appShell");
-    const shellH = shell ? Math.ceil(shell.getBoundingClientRect().height) + 24 : 680;
-    const h = Math.max(shellH, 680);
-    window.parent.postMessage({ type: "slotAndRollHeight", height: h }, "*");
-  }
-
-  function initIframeAutoResize() {
-    if (window.parent === window) return;
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => notifyParentHeight());
-      const shell = document.getElementById("appShell");
-      if (shell) ro.observe(shell);
-    }
-    window.addEventListener("load", notifyParentHeight);
-    setTimeout(notifyParentHeight, 250);
-  }
-
-  // ---------- Toast ----------
-  let toastTimeout = null;
-  const toastEl = document.getElementById("toast");
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  }
-
-  function escapeHTML(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  // ---------- Event Wiring ----------
-  document.getElementById("viewSimpleBtn").addEventListener("click", () => setExperienceView("simple"));
-  document.getElementById("viewStudioBtn").addEventListener("click", () => setExperienceView("studio"));
-  document.getElementById("simpleToStudioBtn").addEventListener("click", () => setExperienceView("studio"));
-
-  document.getElementById("simpleRollBtn").addEventListener("click", () => {
-    state.simpleStep = 0;
-    Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
-    rollAllSlots();
-    showToast("Rolled a fresh 4-move combo — start at Step 1!");
-  });
-
-  document.getElementById("simpleSwitchRoleBtn").addEventListener("click", () => {
-    state.simpleRoleChosen = false;
-    renderSimpleView();
-  });
-
-  document.getElementById("simpleStartOverBtn").addEventListener("click", () => {
-    state.simpleRoleChosen = false;
-    state.simpleStep = 0;
-    state.simpleMoreOpen = false;
-    state.simpleMusicOpen = false;
-    state.simpleTripleOpen = false;
-    state.phraseLock = false;
-    document.getElementById("phraseLockToggle").checked = false;
-    state.twistFilter = "all";
-    state.tripleFilter = "all";
-    resetRoundTimerAndCount();
-    clearTwistCard();
-    clearTripleFocus();
-    Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
-    safeStorageRemove(STORAGE_ROLE_KEY);
-    rollAllSlots();
-    showToast("Started fresh!");
-  });
-
-  simpleMoreToggleEl.addEventListener("click", () => {
-    state.simpleMoreOpen = !state.simpleMoreOpen;
-    renderSimpleView();
-  });
-
-  simpleStepperEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-simple-step]");
-    if (!btn) return;
-    state.simpleStep = Number(btn.dataset.simpleStep);
-    renderSimpleView();
-  });
-
-  simpleStageEl.addEventListener("click", (e) => {
-    const stepEl = e.target.closest("[data-simple-step]");
-    if (stepEl) {
-      state.simpleStep = Number(stepEl.dataset.simpleStep);
-      renderSimpleView();
-      return;
-    }
-    const roleBtn = e.target.closest("[data-simple-role]");
-    if (roleBtn) {
-      state.simpleRole = roleBtn.dataset.simpleRole;
-      state.simpleRoleChosen = true;
-      safeStorageSet(STORAGE_ROLE_KEY, state.simpleRole);
-      renderSimpleView();
-      return;
-    }
-    const rerollBtn = e.target.closest("[data-simple-reroll]");
-    if (rerollBtn) {
-      rollSingleSlot(rerollBtn.dataset.simpleReroll);
-      return;
-    }
-    const navBtn = e.target.closest("[data-simple-nav]");
-    if (navBtn) {
-      if (navBtn.dataset.simpleNav === "next" && state.simpleStep < 4) {
-        state.simpleStep++;
-        renderSimpleView();
-      } else if (navBtn.dataset.simpleNav === "prev" && state.simpleStep > 0) {
-        state.simpleStep--;
-        renderSimpleView();
-      }
-      return;
-    }
-    const actBtn = e.target.closest("[data-simple-action]");
-    if (actBtn) {
-      if (actBtn.dataset.simpleAction === "start-music") {
-        state.simpleMusicOpen = true;
-        renderSimpleView();
-        const smCard = document.getElementById("simpleMusicCard");
-        if (smCard) smCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else if (actBtn.dataset.simpleAction === "roll-fresh") {
-        state.simpleStep = 0;
-        Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
-        rollAllSlots();
-        showToast("Fresh 4-move combo rolled — start at Step 1!");
-      }
-    }
-  });
-
-  const simpleMusicCardEl = document.getElementById("simpleMusicCard");
-  const simpleMusicBtnEl = document.getElementById("simpleMusicBtn");
-
-  simpleMusicBtnEl.addEventListener("click", () => {
-    state.simpleMusicOpen = !state.simpleMusicOpen;
-    renderSimpleView();
-    if (state.simpleMusicOpen && simpleMusicCardEl) {
-      simpleMusicCardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  });
-
-  document.getElementById("simpleCloseMusicBtn").addEventListener("click", () => {
-    state.simpleMusicOpen = false;
-    renderSimpleView();
-  });
-
-  document.getElementById("simpleTripleBtn").addEventListener("click", () => {
-    state.simpleTripleOpen = !state.simpleTripleOpen;
-    renderSimpleView();
-    if (state.simpleTripleOpen) {
-      simpleTripleCardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  });
-
-  document.getElementById("simpleClearTripleBtn").addEventListener("click", () => {
-    state.simpleTripleOpen = false;
-    state.tripleFilter = "all";
-    clearTripleFocus();
-    renderSimpleView();
-  });
-
-  document.querySelectorAll("[data-simple-tf]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const famId = btn.dataset.simpleTf;
-      state.tripleFilter = famId;
-      // Start beginners cleanly on Roll #1 (the Basic action) the first time they pick a family!
-      const alreadyOnFam = state.activeTriple && state.activeTriple.familyId === famId;
-      if (!alreadyOnFam) {
-        state.activeTriple = { familyId: famId, roll: 1 };
-        renderTripleBanner();
-        renderTriplesTab();
-        renderSimpleView();
+  /* ------------------------------------------------------------------------
+     BRANDED 1080x1350 PNG COMBO CARD EXPORT
+     ------------------------------------------------------------------------ */
+  function wrapCanvas(ctx, text, maxW, maxLines) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
+        if (lines.length >= maxLines) break;
       } else {
-        rollTripleFocus();
-        renderSimpleView();
+        cur = test;
       }
-    });
-  });
-
-  document.getElementById("simpleNextTripleBtn").addEventListener("click", () => {
-    rollTripleFocus();
-    renderSimpleView();
-  });
-
-  document.getElementById("simpleTwistBtn").addEventListener("click", () => {
-    drawTwistCard();
-    simpleTwistCardEl.classList.remove("hidden");
-    renderSimpleView();
-  });
-
-  document.getElementById("simpleNextTwistBtn").addEventListener("click", () => {
-    drawTwistCard();
-    renderSimpleView();
-  });
-
-  document.getElementById("simpleClearTwistBtn").addEventListener("click", () => {
-    clearTwistCard();
-    simpleTwistCardEl.classList.add("hidden");
-  });
-
-  document.getElementById("modeStarterBtn").addEventListener("click", () => switchMode("starter1d6"));
-  document.getElementById("modeMozartBtn").addEventListener("click", () => switchMode("mozart2d6"));
-
-  document.getElementById("phraseLockToggle").addEventListener("change", (e) => {
-    state.phraseLock = e.target.checked;
-    showToast(
-      state.phraseLock
-        ? "24 / 32 Phrase Lock ON — rolls will aim for exact 24-beat (3×8) or 32-beat (4×8) phrases"
-        : "Phrase Lock OFF — free-rolling WCS counts"
-    );
-  });
-
-  document.getElementById("rollAllBtn").addEventListener("click", rollAllSlots);
-  document.getElementById("projRollBtn").addEventListener("click", rollAllSlots);
-
-  document.getElementById("rollTripleBtn").addEventListener("click", rollTripleFocus);
-  document.getElementById("projTripleBtn").addEventListener("click", rollTripleFocus);
-  document.getElementById("rerollTripleBtn").addEventListener("click", rollTripleFocus);
-  document.getElementById("triplesTabRollBtn").addEventListener("click", rollTripleFocus);
-  document.getElementById("clearTripleBtn").addEventListener("click", clearTripleFocus);
-
-  document.querySelectorAll("[data-tf-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.tripleFilter = btn.dataset.tfFilter;
-      rollTripleFocus();
-    });
-  });
-
-  triplesGridEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-pick-tf-fam]");
-    if (!btn) return;
-    selectTripleVariation(btn.dataset.pickTfFam, Number(btn.dataset.pickTfRoll));
-  });
-
-  document.getElementById("drawTwistBtn").addEventListener("click", drawTwistCard);
-  document.getElementById("nextTwistBtn").addEventListener("click", drawTwistCard);
-  document.getElementById("projTwistBtn").addEventListener("click", drawTwistCard);
-  document.getElementById("clearTwistBtn").addEventListener("click", clearTwistCard);
-
-  document.querySelectorAll("[data-tw-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.twistFilter = btn.dataset.twFilter;
-      drawTwistCard();
-    });
-  });
-
-  toggleExtBtnEl.addEventListener("click", () => {
-    state.showPhraseExt = !state.showPhraseExt;
-    renderPhrasing();
-  });
-
-  document.getElementById("darkModeBtn").addEventListener("click", () => setDarkMode(!state.darkMode));
-
-  document.getElementById("saveComboBtn").addEventListener("click", saveCurrentCombo);
-  unlockAllBtn.addEventListener("click", () => {
-    Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
-    renderAll();
-    showToast("All slots unlocked");
-  });
-
-  document.getElementById("studioStartOverBtn").addEventListener("click", () => {
-    Object.keys(state.locked).forEach((k) => (state.locked[k] = false));
-    state.phraseLock = false;
-    document.getElementById("phraseLockToggle").checked = false;
-    state.twistFilter = "all";
-    state.tripleFilter = "all";
-    state.studioCueMode = "compact";
-    state.studioMusicOpen = false;
-    state.studioKeyOpen = false;
-    state.studioActiveTab = null;
-    state.showPhraseExt = false;
-    resetRoundTimerAndCount();
-    clearTwistCard();
-    clearTripleFocus();
-    rollAllSlots();
-    showToast("Board reset — fresh sequence rolled!");
-  });
-
-  document.querySelectorAll("[data-studio-cue-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.studioCueMode = btn.dataset.studioCueMode;
-      renderSequenceCards([]);
-      renderStudioControls();
-    });
-  });
-
-  toggleWcsKeyBtnEl.addEventListener("click", () => {
-    state.studioKeyOpen = !state.studioKeyOpen;
-    renderStudioControls();
-  });
-
-  studioMusicToggleBtnEl.addEventListener("click", () => {
-    state.studioMusicOpen = !state.studioMusicOpen;
-    renderStudioControls();
-    if (state.studioMusicOpen) {
-      studioMusicDrawerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  });
-
-  document.getElementById("studioCloseMusicBtn").addEventListener("click", () => {
-    state.studioMusicOpen = false;
-    renderStudioControls();
-  });
-
-  const tabOpenMusicBtnEl = document.getElementById("tabOpenMusicBtn");
-  if (tabOpenMusicBtnEl) {
-    tabOpenMusicBtnEl.addEventListener("click", () => {
-      state.studioMusicOpen = true;
-      renderStudioControls();
-      studioMusicDrawerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
+    if (cur && lines.length < maxLines) lines.push(cur);
+    return lines;
   }
 
-  document.getElementById("projectorBtn").addEventListener("click", () => setProjectorMode(true));
-  document.getElementById("projExitBtn").addEventListener("click", () => setProjectorMode(false));
+  function exportComboCardPng() {
+    const isLight = state.theme === 'light';
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-  // Delegate clicks on sequence cards
-  sequenceGridEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-action]");
-    if (!btn) return;
-    const action = btn.dataset.action;
-    const slotId = btn.dataset.slot;
-    if (action === "lock") toggleLock(slotId);
-    if (action === "reroll") rollSingleSlot(slotId);
-    if (action === "triple-fam") {
-      state.tripleFilter = btn.dataset.tfId;
-      rollTripleFocus();
-    }
-  });
+    ctx.fillStyle = isLight ? '#f5f0e6' : '#0b0c10';
+    ctx.fillRect(0, 0, 1080, 1350);
 
-  // Delegate clicks on lookup table
-  lookupTableEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-pick-slot]");
-    if (!btn) return;
-    selectManualMove(btn.dataset.pickSlot, Number(btn.dataset.pickRoll));
-  });
+    const gold = isLight ? '#9a6f28' : '#e2c078';
+    const ink = isLight ? '#19181d' : '#f6f2ea';
+    const inkSub = isLight ? 'rgba(25,24,29,0.74)' : 'rgba(236,229,217,0.78)';
+    const tileBg = isLight ? 'rgba(255,253,248,0.95)' : 'rgba(20,24,34,0.92)';
+    const hairline = isLight ? 'rgba(25,24,29,0.14)' : 'rgba(255,244,224,0.16)';
+    const slotHex = { setup: '#d48255', redirect: '#6c9ad4', accent: '#e06d80', reset: '#46a88c' };
 
-  // Collapsible Studio Reference Tabs
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      state.studioActiveTab = state.studioActiveTab === target ? null : target;
-      renderStudioControls();
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(44, 44, 992, 1262);
+    ctx.globalAlpha = 0.42;
+    ctx.strokeRect(56, 56, 968, 1238);
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = gold;
+    ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('FLEUR DE DANCE  ·  SLOT & ROLL (WCS)', 540, 118);
+
+    ctx.fillStyle = ink;
+    ctx.font = '600 48px Cinzel, Georgia, serif';
+    ctx.fillText('4-Slot Modular Sequence', 540, 184);
+
+    const beats = deck.slots.map((s) => getMove(s.id, state.rolls[s.id].total).beats);
+    const total = beats.reduce((a, b) => a + b, 0);
+    ctx.fillStyle = inkSub;
+    ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(`${modeShortLabel(state.mode)}  ·  ${beats.join(' + ')} = ${total} beats`, 540, 232);
+
+    let y = 278;
+    const boxH = 200;
+    const gap = 20;
+    ctx.textAlign = 'left';
+
+    deck.slots.forEach((slot) => {
+      const r = state.rolls[slot.id];
+      const m = getMove(slot.id, r.total);
+      ctx.fillStyle = tileBg;
+      ctx.fillRect(88, y, 904, boxH);
+      ctx.strokeStyle = hairline;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(88, y, 904, boxH);
+      ctx.fillStyle = slotHex[slot.id];
+      ctx.fillRect(88, y, 7, boxH);
+
+      ctx.fillStyle = slotHex[slot.id];
+      ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`SLOT ${slot.number} · ${slot.name.toUpperCase()}`, 118, y + 36);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = gold;
+      ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Roll ${r.total}  ·  ${m.beats} counts  ·  Cue: ${m.cueWord}`, 964, y + 36);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = ink;
+      ctx.font = '600 30px Cinzel, Georgia, serif';
+      ctx.fillText(m.name, 118, y + 80);
+
+      const cueTxt = state.role === 'lead' ? m.leadCue : m.followCue;
+      ctx.fillStyle = inkSub;
+      ctx.font = '400 19px "Plus Jakarta Sans", sans-serif';
+      wrapCanvas(ctx, cueTxt, 840, 2).forEach((ln, idx) => {
+        ctx.fillText(ln, 118, y + 120 + idx * 28);
+      });
+
+      y += boxH + gap;
     });
-  });
 
-  collapseDrawerBtnEl.addEventListener("click", () => {
-    state.studioActiveTab = null;
-    renderStudioControls();
-  });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = gold;
+    ctx.font = 'italic 24px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Open L-to-R Anchor  ·  Slot 4 loops seamlessly to Slot 1  ·  fleurdedance.com', 540, 1258);
 
-  // FDD Music Copy Link
-  document.getElementById("copyMixLinkBtn").addEventListener("click", () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(FDD_MIX_URL).then(
-        () => showToast("Copied FDD 92 BPM Mix link!"),
-        () => showToast("YouTube link: " + FDD_MIX_URL)
-      );
-    } else {
-      showToast("YouTube link: " + FDD_MIX_URL);
-    }
-  });
+    const a = document.createElement('a');
+    a.download = `slot-and-roll-wcs-${new Date().toISOString().slice(0, 10)}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('Branded WCS Combo Card PNG downloaded.');
+  }
 
-  // Timer events
-  document.querySelectorAll(".timer-preset").forEach((btn) => {
-    btn.addEventListener("click", () => {
+  /* ------------------------------------------------------------------------
+     IFRAME AUTO-RESIZE BRIDGE (Measures Inner #appShell Only)
+     ------------------------------------------------------------------------ */
+  function postIframeHeight() {
+    try {
+      if (window.parent === window) return;
+      const shell = document.getElementById('appShell');
+      if (!shell) return;
+      const h = Math.ceil(shell.getBoundingClientRect().height);
+      if (h > 300) {
+        window.parent.postMessage({ type: 'fddResize', height: h }, '*');
+        window.parent.postMessage({ type: 'slotAndRollHeight', height: h }, '*');
+      }
+    } catch (_) {}
+  }
+
+  /* ------------------------------------------------------------------------
+     EVENT BINDINGS
+     ------------------------------------------------------------------------ */
+  function bindEvents() {
+    // Welcome Gate
+    document.getElementById('welcomeRoleGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-wrole]');
+      if (!btn) return;
+      welcomeRoleChoice = btn.dataset.wrole;
+      renderWelcomeGate();
+    });
+    document.getElementById('welcomeModeGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-wmode]');
+      if (!btn) return;
+      welcomeModeChoice = btn.dataset.wmode;
+      renderWelcomeGate();
+    });
+    document.getElementById('welcomeStartSpotlightBtn').addEventListener('click', () => {
+      state.role = welcomeRoleChoice;
+      state.cueMode = welcomeRoleChoice;
+      state.mode = welcomeModeChoice;
+      state.lens = 'spotlight';
+      state.spotlightStep = 0;
+      state.welcomeSeen = true;
+      deck.slots.forEach((s) => (state.locked[s.id] = false));
+      rollAllSlots({ skipUndo: true });
+    });
+    document.getElementById('welcomeStartBoardBtn').addEventListener('click', () => {
+      state.role = welcomeRoleChoice;
+      state.cueMode = welcomeRoleChoice;
+      state.mode = welcomeModeChoice;
+      state.lens = 'board';
+      state.welcomeSeen = true;
+      deck.slots.forEach((s) => (state.locked[s.id] = false));
+      rollAllSlots({ skipUndo: true });
+    });
+
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      closePopovers();
+      closeDrawer();
+      welcomeRoleChoice = state.role;
+      welcomeModeChoice = state.mode;
+      state.welcomeSeen = false;
+      saveState();
+      renderWelcomeGate();
+    });
+
+    // Top Rail Popovers & Lens Switcher
+    document.getElementById('modePopoverBtn').addEventListener('click', () => openPopover('mode'));
+    document.getElementById('musicTimerPopoverBtn').addEventListener('click', () => openPopover('music'));
+    document.getElementById('finish32PopoverBtn').addEventListener('click', () => openPopover('finish32'));
+    document.getElementById('popoverBackdrop').addEventListener('click', closePopovers);
+
+    document.getElementById('lensToggleGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lens]');
+      if (!btn || btn.dataset.lens === state.lens) return;
+      state.lens = btn.dataset.lens;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('drawerOpenBtn').addEventListener('click', () => openDrawer(activeDrawerTab));
+    document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('.drawer-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeDrawerTab = btn.dataset.dtab;
+        renderDrawerTabs();
+        if (activeDrawerTab === 'lookup') renderLookupPane();
+        if (activeDrawerTab === 'triples') renderTriplesPane();
+        if (activeDrawerTab === 'saved') renderSavedPane();
+      });
+    });
+
+    // Stage Cue Mode & Modifiers Ribbon
+    document.getElementById('cueModeGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cuemode]');
+      if (!btn) return;
+      state.cueMode = btn.dataset.cuemode;
+      if (btn.dataset.cuemode !== 'compact') state.role = btn.dataset.cuemode;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('modRerollTripleBtn').addEventListener('click', () => rollTripleFocus());
+    document.getElementById('modClearTripleBtn').addEventListener('click', () => {
+      state.activeTriple = null;
+      saveState();
+      renderAll();
+    });
+    document.getElementById('modNextTwistBtn').addEventListener('click', drawTwistCard);
+    document.getElementById('modClearTwistBtn').addEventListener('click', () => {
+      state.activeTwist = null;
+      saveState();
+      renderAll();
+    });
+
+    // Spotlight Stepper & Card Actions
+    document.getElementById('spotlightStepper').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sstep]');
+      if (!btn) return;
+      state.spotlightStep = Number(btn.dataset.sstep);
+      saveState();
+      renderAll();
+    });
+    document.getElementById('spotlightCardHost').addEventListener('click', (e) => {
+      const stepBtn = e.target.closest('[data-sstep]');
+      if (stepBtn) {
+        state.spotlightStep = Number(stepBtn.dataset.sstep);
+        saveState();
+        renderAll();
+        return;
+      }
+      const navBtn = e.target.closest('[data-snav]');
+      if (navBtn) {
+        if (navBtn.dataset.snav === 'next' && state.spotlightStep < 4) state.spotlightStep += 1;
+        if (navBtn.dataset.snav === 'prev' && state.spotlightStep > 0) state.spotlightStep -= 1;
+        saveState();
+        renderAll();
+        return;
+      }
+      const rerollBtn = e.target.closest('[data-sreroll]');
+      if (rerollBtn) return rollSingleSlot(rerollBtn.dataset.sreroll);
+      const tfBtn = e.target.closest('[data-pin-tf]');
+      if (tfBtn) return rollTripleFocus(tfBtn.dataset.pinTf);
+      if (e.target.closest('#spotOpenMusicBtn')) {
+        openPopover('music');
+        toggleYouTubePlayer(true);
+        return;
+      }
+      if (e.target.closest('#spotRollFreshBtn')) {
+        deck.slots.forEach((s) => (state.locked[s.id] = false));
+        rollAllSlots({ resetStep: true });
+      }
+    });
+
+    // 4-Slot Board Actions
+    document.getElementById('sequenceGrid').addEventListener('click', (e) => {
+      const tfBtn = e.target.closest('[data-pin-tf]');
+      if (tfBtn) return rollTripleFocus(tfBtn.dataset.pinTf);
+      const btn = e.target.closest('[data-board-action]');
+      if (!btn) return;
+      if (btn.dataset.boardAction === 'reroll') rollSingleSlot(btn.dataset.slot);
+      if (btn.dataset.boardAction === 'lock') toggleSlotLock(btn.dataset.slot);
+    });
+
+    // Action Dock
+    document.getElementById('rollAllBtn').addEventListener('click', () =>
+      rollAllSlots({ resetStep: state.lens === 'spotlight' })
+    );
+    document.getElementById('rollTripleBtn').addEventListener('click', () => rollTripleFocus());
+    document.getElementById('drawTwistBtn').addEventListener('click', drawTwistCard);
+    document.getElementById('phraseLockBtn').addEventListener('click', () => {
+      state.phraseLock = !state.phraseLock;
+      saveState();
+      renderDock();
+      showToast(state.phraseLock ? '24/32 Phrase Lock enabled.' : '24/32 Phrase Lock off.');
+    });
+    document.getElementById('saveComboBtn').addEventListener('click', () => {
+      const summary = deck.slots.map((s) => {
+        const r = state.rolls[s.id].total;
+        const m = getMove(s.id, r);
+        return { roll: r, name: m.name, beats: m.beats };
+      });
+      savedCombos.unshift({
+        id: Date.now(),
+        mode: state.mode,
+        rolls: summary.map((x) => x.roll),
+        moves: summary.map((x) => x.name),
+        totalBeats: summary.reduce((a, b) => a + b.beats, 0),
+        triple: state.activeTriple ? { ...state.activeTriple } : null,
+        twistId: state.activeTwist ? state.activeTwist.id : null
+      });
+      if (savedCombos.length > 30) savedCombos.pop();
+      saveCombos();
+      renderSavedPane();
+      AUDIO.cardFlip();
+      showToast('Sequence saved to Studio → Saved.');
+    });
+    document.getElementById('projectorBtn').addEventListener('click', () => setProjectorMode(true));
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      AUDIO.setEnabled(state.soundEnabled);
+      saveState();
+      renderDock();
+      showToast(state.soundEnabled ? 'Studio sound enabled.' : 'Studio sound muted.');
+    });
+    document.getElementById('undoBtn').addEventListener('click', undoLast);
+    document.getElementById('exportCardQuickBtn').addEventListener('click', exportComboCardPng);
+    document.getElementById('exportCardDrawerBtn').addEventListener('click', exportComboCardPng);
+
+    // Projector Bar
+    document.getElementById('projRollBtn').addEventListener('click', () => rollAllSlots());
+    document.getElementById('projTripleBtn').addEventListener('click', () => rollTripleFocus());
+    document.getElementById('projTwistBtn').addEventListener('click', drawTwistCard);
+    document.getElementById('projExitBtn').addEventListener('click', () => setProjectorMode(false));
+
+    // Mode Popover
+    document.getElementById('popModeGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mode]');
+      if (btn) switchMode(btn.dataset.mode);
+    });
+    document.getElementById('popRoleGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-role]');
+      if (!btn) return;
+      state.role = btn.dataset.role;
+      state.cueMode = btn.dataset.role;
+      saveState();
+      renderAll();
+    });
+    document.getElementById('unlockAllBtn').addEventListener('click', () => {
+      deck.slots.forEach((s) => (state.locked[s.id] = false));
+      saveState();
+      renderAll();
+      showToast('All 4 slots unlocked.');
+    });
+    document.getElementById('startOverBtn').addEventListener('click', () => {
+      pushUndo();
+      deck.slots.forEach((s) => (state.locked[s.id] = false));
+      state.activeTriple = null;
+      state.activeTwist = null;
+      state.phraseLock = false;
+      state.spotlightStep = 0;
+      stopRoundTimer();
+      unloadYouTube();
+      closePopovers();
+      rollAllSlots({ skipUndo: true });
+      showToast('Board reset — fresh sequence rolled.');
+    });
+
+    // Music & Timer Popover
+    document.getElementById('toggleYtPlayerBtn').addEventListener('click', () => toggleYouTubePlayer(false));
+    document.getElementById('timerStartBtn').addEventListener('click', toggleRoundTimer);
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      stopRoundTimer();
+      timerRemaining = timerDefaultSec;
+      renderTimerUI();
+    });
+    document.getElementById('addRoundBtn').addEventListener('click', () => {
+      state.roundsDone = (state.roundsDone || 0) + 1;
+      saveState();
+      renderTimerUI();
+    });
+    document.getElementById('timerPresets').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sec]');
+      if (!btn) return;
       stopRoundTimer();
       timerDefaultSec = Number(btn.dataset.sec);
       timerRemaining = timerDefaultSec;
-      document.querySelectorAll(".timer-preset").forEach((b) => b.classList.toggle("active", b === btn));
-      renderTimer();
+      document.querySelectorAll('#timerPresets [data-sec]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderTimerUI();
     });
-  });
-  timerStartBtn.addEventListener("click", toggleRoundTimer);
-  document.getElementById("timerResetBtn").addEventListener("click", () => {
-    stopRoundTimer();
-    timerRemaining = timerDefaultSec;
-    renderTimer();
-  });
-  document.getElementById("addRoundBtn").addEventListener("click", () => {
-    state.roundsDone++;
-    roundsDoneEl.textContent = state.roundsDone;
-  });
 
-  // Saved combos events
-  savedCombosListEl.addEventListener("click", (e) => {
-    const delBtn = e.target.closest("[data-delete-saved]");
-    if (delBtn) {
-      const id = Number(delBtn.dataset.deleteSaved);
-      state.savedCombos = state.savedCombos.filter((x) => x.id !== id);
-      persistSavedCombos();
-      renderSavedCombos();
-      return;
-    }
-    const loadEl = e.target.closest("[data-load-saved]");
-    if (loadEl) {
-      loadSavedComboById(Number(loadEl.dataset.loadSaved));
-    }
-  });
+    // Studio Drawer: Lookup, Triples, Saved & Editor, Guide
+    document.getElementById('lookupSlotTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lslot]');
+      if (!btn) return;
+      activeLookupSlot = btn.dataset.lslot;
+      renderLookupPane();
+    });
+    document.getElementById('lookupList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-load-slot]');
+      if (!btn) return;
+      selectManualMove(btn.dataset.loadSlot, Number(btn.dataset.loadRoll));
+      closeDrawer();
+    });
 
-  document.getElementById("clearSavedBtn").addEventListener("click", () => {
-    state.savedCombos = [];
-    persistSavedCombos();
-    renderSavedCombos();
-    showToast("Cleared saved combos");
-  });
+    document.getElementById('drawerRollTripleBtn').addEventListener('click', () => {
+      rollTripleFocus();
+      closeDrawer();
+    });
+    document.getElementById('triplesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-tf]');
+      if (btn) selectTripleVariation(btn.dataset.pickTf, Number(btn.dataset.pickRoll));
+    });
+    document.getElementById('drawerDrawTwistBtn').addEventListener('click', () => {
+      drawTwistCard();
+      closeDrawer();
+    });
+    document.getElementById('twistCategoryFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-twcat]');
+      if (!btn) return;
+      state.twistFilter = btn.dataset.twcat;
+      saveState();
+      renderTriplesPane();
+      drawTwistCard();
+    });
 
-  // Editor events
-  editModeSelect.addEventListener("change", populateEditorRolls);
-  editSlotSelect.addEventListener("change", populateEditorRolls);
-  editRollSelect.addEventListener("change", loadEditorMoveFields);
-
-  document.getElementById("moveEditorForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const m = editModeSelect.value;
-    const s = editSlotSelect.value;
-    const r = Number(editRollSelect.value);
-    const mv = getMove(s, r, m);
-    if (!mv) return;
-    mv.name = editMoveName.value.trim() || mv.name;
-    mv.beats = Number(editMoveBeats.value) || 6;
-    mv.cueWord = editCueWord.value.trim() || mv.cueWord;
-    mv.tripleFamily = editTripleFamily.value || mv.tripleFamily;
-    mv.leadCue = editLeadCue.value.trim();
-    mv.followCue = editFollowCue.value.trim();
-    isCustomDeck = true;
-    safeStorageSet(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
-    populateEditorRolls();
-    editRollSelect.value = String(r);
-    loadEditorMoveFields();
-    renderAll();
-    showToast(`Saved edit for Roll ${r}: ${mv.name}`);
-  });
-
-  document.getElementById("exportDeckBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(deck, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "slot-and-roll-wcs-deck.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Exported studio deck JSON");
-  });
-
-  document.getElementById("importDeckInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      let normalized = null;
-      try {
-        normalized = normalizeDeckData(JSON.parse(reader.result));
-      } catch (_) {
-        normalized = null;
-      }
-      if (!normalized) {
-        showToast("Could not read deck JSON file");
+    document.getElementById('savedCombosList').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-saved]');
+      if (del) {
+        savedCombos = savedCombos.filter((x) => x.id !== Number(del.dataset.delSaved));
+        saveCombos();
+        renderSavedPane();
         return;
       }
-      deck = normalized;
+      const load = e.target.closest('[data-load-saved]');
+      if (load) {
+        const item = savedCombos.find((x) => x.id === Number(load.dataset.loadSaved));
+        if (!item) return;
+        pushUndo();
+        state.mode = item.mode;
+        deck.slots.forEach((s, i) => {
+          state.locked[s.id] = false;
+          state.rolls[s.id] = { dice: dicePairForTotal(item.mode, item.rolls[i]), total: item.rolls[i] };
+        });
+        state.activeTriple = item.triple ? { ...item.triple } : null;
+        state.activeTwist = item.twistId ? (deck.twistCards || []).find((t) => t.id === item.twistId) || null : null;
+        saveState();
+        closeDrawer();
+        AUDIO.cardFlip();
+        renderAll();
+        showToast('Loaded saved sequence.');
+      }
+    });
+    document.getElementById('clearSavedBtn').addEventListener('click', () => {
+      savedCombos = [];
+      saveCombos();
+      renderSavedPane();
+      showToast('Cleared saved combos.');
+    });
+
+    document.getElementById('editModeSelect').addEventListener('change', populateEditorRolls);
+    document.getElementById('editSlotSelect').addEventListener('change', populateEditorRolls);
+    document.getElementById('editRollSelect').addEventListener('change', loadEditorFields);
+    document.getElementById('moveEditorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const m = document.getElementById('editModeSelect').value;
+      const s = document.getElementById('editSlotSelect').value;
+      const r = Number(document.getElementById('editRollSelect').value);
+      const mv = getMove(s, r, m);
+      if (!mv) return;
+      mv.name = document.getElementById('editMoveName').value.trim() || mv.name;
+      mv.beats = Number(document.getElementById('editMoveBeats').value) || 6;
+      mv.cueWord = document.getElementById('editCueWord').value.trim() || mv.cueWord;
+      mv.tripleFamily = document.getElementById('editTripleFamily').value;
+      mv.leadCue = document.getElementById('editLeadCue').value.trim();
+      mv.followCue = document.getElementById('editFollowCue').value.trim();
       isCustomDeck = true;
-      safeStorageSet(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
+      safeSet(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
+      populateEditorRolls();
+      document.getElementById('editRollSelect').value = String(r);
+      loadEditorFields();
+      renderAll();
+      showToast(`Saved edit: ${mv.name}`);
+    });
+    document.getElementById('exportDeckBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'slot-and-roll-wcs-deck.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Exported deck JSON.');
+    });
+    document.getElementById('importDeckInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const clean = normalizeDeckData(JSON.parse(String(reader.result || '')));
+          if (!clean) throw new Error('bad');
+          deck = clean;
+          isCustomDeck = true;
+          safeSet(STORAGE_CUSTOM_KEY, JSON.stringify(deck));
+          populateEditorRolls();
+          renderAll();
+          showToast('Imported custom deck.');
+        } catch (_) {
+          showToast('Could not read deck JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+    document.getElementById('resetDeckBtn').addEventListener('click', () => {
+      deck = clone(DEFAULT_DATA);
+      isCustomDeck = false;
+      safeRemove(STORAGE_CUSTOM_KEY);
       populateEditorRolls();
       renderAll();
-      showToast("Imported custom deck!");
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  });
+      showToast('Restored Fleur de Dance studio defaults.');
+    });
 
-  document.getElementById("resetDeckBtn").addEventListener("click", () => {
-    deck = deepClone(DEFAULT_DATA);
-    isCustomDeck = false;
-    safeStorageRemove(STORAGE_CUSTOM_KEY);
-    populateEditorRolls();
-    renderAll();
-    showToast("Restored Fleur de Dance studio defaults");
-  });
+    document.getElementById('themeToggleGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme-choice]');
+      if (!btn) return;
+      state.theme = btn.dataset.themeChoice === 'light' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
 
-  // Keyboard shortcuts
-  document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const target = e.target;
-    const tag = (target && target.tagName) || "";
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (target && target.isContentEditable)) return;
+    // Safe Keyboard Shortcuts (AGENTS.md compliant)
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-    const inSimple = state.view === "simple" && !state.projectorMode;
-    const onRoleGate = inSimple && !state.simpleRoleChosen;
-
-    if (e.key === "Escape" && state.projectorMode) {
-      setProjectorMode(false);
-      return;
-    }
-
-    if (e.key === "d" || e.key === "D") {
-      e.preventDefault();
-      setDarkMode(!state.darkMode);
-      return;
-    }
-
-    if (onRoleGate) return;
-
-    if (inSimple) {
-      if (e.key === "ArrowRight" && state.simpleStep < 4) {
-        e.preventDefault();
-        state.simpleStep++;
-        renderSimpleView();
+      if (e.key === 'Escape') {
+        if (projectorMode) return setProjectorMode(false);
+        closePopovers();
+        closeDrawer();
         return;
       }
-      if (e.key === "ArrowLeft" && state.simpleStep > 0) {
+      if (!state.welcomeSeen) return;
+
+      if (e.code === 'Space') {
+        if (tag === 'BUTTON' || tag === 'A') return;
         e.preventDefault();
-        state.simpleStep--;
-        renderSimpleView();
-        return;
-      }
-    }
-
-    if (e.code === "Space") {
-      if (target && target.closest && target.closest("button, a, [role='button'], summary")) return;
-      e.preventDefault();
-      if (inSimple) {
-        state.simpleStep = 0;
-      }
-      rollAllSlots();
-    } else if (e.key === "f" || e.key === "F") {
-      e.preventDefault();
-      rollTripleFocus();
-      if (inSimple) {
-        state.simpleTripleOpen = true;
-        renderSimpleView();
-      }
-    } else if (e.key === "t" || e.key === "T") {
-      e.preventDefault();
-      drawTwistCard();
-      if (inSimple) {
-        renderSimpleView();
-      }
-    } else if (e.key === "p" || e.key === "P") {
-      if (inSimple) return;
-      e.preventDefault();
-      setProjectorMode(!state.projectorMode);
-    }
-  });
-
-  // ---------- Exit Cleanup (Stop All Music, Timers & Audio) ----------
-  function stopAllMediaAndTimers() {
-    stopRoundTimer();
-    state.simpleMusicOpen = false;
-    state.studioMusicOpen = false;
-    ["simpleYtIframe", "ytIframe"].forEach((id) => {
-      const iframe = document.getElementById(id);
-      if (iframe && iframe.getAttribute("src")) {
-        iframe.removeAttribute("src");
+        rollAllSlots({ resetStep: state.lens === 'spotlight' });
+      } else if (e.key === 'f' || e.key === 'F') {
+        rollTripleFocus();
+      } else if (e.key === 't' || e.key === 'T') {
+        drawTwistCard();
+      } else if (e.key === 'p' || e.key === 'P') {
+        setProjectorMode(!projectorMode);
+      } else if (e.key === 'z' || e.key === 'Z') {
+        undoLast();
       }
     });
-    if (audioCtx) {
-      try {
-        audioCtx.suspend().catch(() => {});
-      } catch (_) {}
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderWelcomeGate();
+    renderTopRail();
+    renderStageHeader();
+    renderModifiersRibbon();
+    document.getElementById('spotlightView').hidden = state.lens !== 'spotlight';
+    document.getElementById('boardView').hidden = state.lens !== 'board';
+    if (state.lens === 'spotlight') {
+      renderSpotlightView();
+    } else {
+      renderBoardView();
+    }
+    renderDock();
+    renderSavedPane();
+    postIframeHeight();
+  }
+
+  function init() {
+    AUDIO.setEnabled(state.soundEnabled);
+    populateEditorRolls();
+    bindEvents();
+    renderAll();
+
+    if ('ResizeObserver' in window) {
+      const shell = document.getElementById('appShell');
+      if (shell) new ResizeObserver(postIframeHeight).observe(shell);
+    }
+    window.addEventListener('resize', postIframeHeight);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js?v=2.0.0').catch(() => {});
     }
   }
 
-  window.addEventListener("pagehide", stopAllMediaAndTimers);
-  window.addEventListener("beforeunload", stopAllMediaAndTimers);
-  window.addEventListener("message", (e) => {
-    if (e.data && e.data.type === "fddStopAudio") {
-      stopAllMediaAndTimers();
-      renderSimpleView();
-      renderStudioControls();
-    }
-  });
-
-  // ---------- Init ----------
-  initIframeAutoResize();
-  setDarkMode(state.darkMode, true);
-  populateEditorRolls();
-  renderTimer();
-  renderAll();
+  init();
 })();
