@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2.0.0" />
+  <link rel="stylesheet" href="styles.css?v=2.1.0" />
 </head>
 <body data-theme="dark">
   <div class="app-page" id="appShell">
@@ -125,6 +125,13 @@
               </svg>
             </span>
             <span class="brand-name">Fleur de Dance</span>
+          </button>
+
+          <button type="button" class="rail-pill" id="backStartBtn" title="Back to Start / Restart">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L6 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Start</span>
           </button>
 
           <button type="button" class="rail-pill" id="modePopoverBtn" aria-haspopup="true" aria-expanded="false" title="Dice Table, Role, Phrase Lock &amp; WCS Key">
@@ -281,7 +288,12 @@
     <!-- POPOVER 1: MODE, ROLE, PHRASE LOCK & WCS KEY -->
     <div class="floating-popover mode-popover" id="modePopover" role="dialog" aria-label="Mode and Role Settings" hidden>
       <div class="pop-section">
-        <span class="pop-heading">Dice Table</span>
+        <div class="drawer-sec-top">
+          <span class="pop-heading">Dice Table</span>
+          <button type="button" class="icon-close-btn" data-close-popover aria-label="Close">
+            <svg viewBox="0 0 18 18" width="14" height="14" fill="none"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
         <div class="pop-pill-row" id="popModeGroup">
           <button type="button" class="pop-pill active" data-mode="starter1d6">Foundations (1 Die)</button>
           <button type="button" class="pop-pill" data-mode="mozart2d6">Social Floor (2 Dice)</button>
@@ -322,6 +334,9 @@
           <div class="inline-actions">
             <button type="button" class="micro-btn" id="toggleYtPlayerBtn">Load Player</button>
             <a class="micro-btn" href="https://youtu.be/VbMob1-aJgs?si=w_Y5WHy__Lzo73es" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <button type="button" class="icon-close-btn" data-close-popover aria-label="Close">
+              <svg viewBox="0 0 18 18" width="14" height="14" fill="none"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
           </div>
         </div>
         <div class="yt-frame-wrap" id="ytFrameWrap" hidden>
@@ -361,7 +376,12 @@
     <!-- POPOVER 3: FINISH 32 MUSICAL EXTENSIONS -->
     <div class="floating-popover finish32-popover" id="finish32Popover" role="dialog" aria-label="32-Beat Musical Phrase Extensions" hidden>
       <div class="pop-section">
-        <span class="pop-heading" id="finish32Kicker">FINISH THE 32-BEAT PHRASE</span>
+        <div class="drawer-sec-top">
+          <span class="pop-heading" id="finish32Kicker">FINISH THE 32-BEAT PHRASE</span>
+          <button type="button" class="icon-close-btn" data-close-popover aria-label="Close">
+            <svg viewBox="0 0 18 18" width="14" height="14" fill="none"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
         <p class="pop-hint" id="finish32Sub"></p>
         <div class="ext-cards-list" id="finish32List"></div>
       </div>
@@ -569,8 +589,8 @@
 
   </div>
 
-  <script src="moves-data.js?v=2.0.0"></script>
-  <script src="audio.js?v=2.0.0"></script>
-  <script src="app.js?v=2.0.0"></script>
+  <script src="moves-data.js?v=2.1.0"></script>
+  <script src="audio.js?v=2.1.0"></script>
+  <script src="app.js?v=2.1.0"></script>
 </body>
 </html>

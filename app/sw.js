@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slot-and-roll-v2-0';
+const CACHE_NAME = 'slot-and-roll-v2-1';
 const CORE_ASSETS = [
   './',
   './index.html',

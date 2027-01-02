@@ -1202,7 +1202,9 @@
       rollAllSlots({ skipUndo: true });
     });
 
-    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+    function returnToStart() {
+      stopRoundTimer();
+      unloadYouTube();
       closePopovers();
       closeDrawer();
       welcomeRoleChoice = state.role;
@@ -1210,13 +1212,19 @@
       state.welcomeSeen = false;
       saveState();
       renderWelcomeGate();
-    });
+    }
+
+    document.getElementById('brandHomeBtn').addEventListener('click', returnToStart);
+    document.getElementById('backStartBtn').addEventListener('click', returnToStart);
 
     // Top Rail Popovers & Lens Switcher
     document.getElementById('modePopoverBtn').addEventListener('click', () => openPopover('mode'));
     document.getElementById('musicTimerPopoverBtn').addEventListener('click', () => openPopover('music'));
     document.getElementById('finish32PopoverBtn').addEventListener('click', () => openPopover('finish32'));
     document.getElementById('popoverBackdrop').addEventListener('click', closePopovers);
+    document.querySelectorAll('[data-close-popover]').forEach((btn) => {
+      btn.addEventListener('click', closePopovers);
+    });
 
     document.getElementById('lensToggleGroup').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-lens]');
